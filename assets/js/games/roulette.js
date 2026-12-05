@@ -190,7 +190,7 @@
     if (payout) T.credit(payout);
 
     var label = STYLE[mult].label;
-    var detail = '멈춘 칸 · ' + label + (mult === 0 ? ' (꽝)' : '');
+    var detail = '멈춘 칸 · ' + (mult === 0 ? '꽝' : label + ' 배당');
 
     var note = $('rl-result');
     if (note) note.innerHTML = '<b>' + label + '</b> 칸에 멈췄어요' + (mult === 0 ? ' · 아쉬워요' : '');
