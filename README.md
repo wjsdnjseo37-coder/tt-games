@@ -17,6 +17,9 @@ Canva 제안서 「게임명 : TT」의 **화면·흐름을 체험하기 위한 
 
 빌드 도구가 필요 없습니다. `index.html`을 브라우저로 열면 바로 동작합니다.
 
+- 라이브: https://wjsdnjseo37-coder.github.io/tt-games/
+- 390px 미니앱 프레임 미리보기: https://wjsdnjseo37-coder.github.io/tt-games/preview.html
+
 ```bash
 # 로컬 서버로 확인할 때
 python3 -m http.server 8765 --directory .
@@ -53,3 +56,16 @@ assets/js/games/roulette.js 룰렛 (Canvas)
 ## 배포
 
 GitHub Pages (`main` 브랜치 루트) — 빌드 단계 없음.
+
+## 검증 기록 (2026-12-06)
+
+390×844 뷰포트에서 실제 클릭으로 확인:
+
+| 항목 | 결과 |
+|---|---|
+| 홀짝 | 주사위 4·5 = 합 9(홀) 적중 → +5,000 P, 잔액 반영 |
+| 사다리 | 좌/우·4줄·홀/짝 3모드 경로 애니메이션·정산 확인 |
+| 윷놀이 | 16칸 완주 승리 → 판돈 ×2 지급, 결과 시트 확인 |
+| 룰렛 | 8칸 ×3 적중 +10,000 P / 꽝 -5,000 P 확인 |
+| 지갑 | 포인트·기록 localStorage 저장, 무료 리필 동작 |
+| 레이아웃 | 390px 가로 스크롤 0, 상단 고정 헤더 정상 |
