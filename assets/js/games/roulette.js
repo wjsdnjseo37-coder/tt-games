@@ -74,25 +74,15 @@
       ctx.strokeStyle = 'rgba(7,13,24,.75)';
       ctx.stroke();
 
-      // 라벨 (왼쪽 반원에서는 글자가 뒤집히지 않도록 180° 회전)
-      ctx.save();
-      ctx.translate(cx, cy);
+      // 라벨 (항상 똑바로 보이도록 수직으로 그린다)
       var mid = a0 + step / 2;
-      ctx.rotate(mid);
-      var norm = mid % (Math.PI * 2);
-      if (norm > Math.PI) norm -= Math.PI * 2;
-      if (norm < -Math.PI) norm += Math.PI * 2;
+      var lr = R * 0.66;
+      ctx.save();
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = st.text;
-      ctx.font = '800 ' + (n === 8 ? 15 : 12) + 'px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-      if (Math.abs(norm) > Math.PI / 2) {
-        ctx.rotate(Math.PI);
-        ctx.textAlign = 'left';
-        ctx.fillText(st.label, -(R - 14), 0);
-      } else {
-        ctx.textAlign = 'right';
-        ctx.fillText(st.label, R - 14, 0);
-      }
+      ctx.font = '800 ' + (n === 8 ? 14 : 11) + 'px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+      ctx.fillText(st.label, cx + Math.cos(mid) * lr, cy + Math.sin(mid) * lr);
       ctx.restore();
     }
 
