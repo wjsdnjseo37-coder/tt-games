@@ -73,6 +73,12 @@
     if (el) el.innerHTML = msg;
   }
 
+  function setButtons(active) {
+    var nw = $('yut-new'), pl = $('yut-play');
+    if (nw) nw.hidden = !!active;
+    if (pl) pl.hidden = !active;
+  }
+
   function setTurn(side) {
     var pill = $('yut-turn');
     var btn = $('yut-play');
@@ -155,8 +161,7 @@
     g = { bet: bet, p: 0, a: 0, turn: 'p', over: false };
     busy = false;
     lockBet(true);
-    var nw = $('yut-new');
-    if (nw) { nw.classList.remove('primary'); nw.classList.add('secondary'); }
+    setButtons(true);
     renderBoard();
     updatePos();
     setTurn('p');
@@ -176,8 +181,7 @@
       detail: (win ? '내가 완주' : 'AI 완주') + ' · ' + g.p + ':' + g.a
     });
     lockBet(false);
-    var nwb = $('yut-new');
-    if (nwb) { nwb.classList.add('primary'); nwb.classList.remove('secondary'); }
+    setButtons(false);
     setTurn('end');
     showMsg(win ? '완주! 🎉 판돈을 가져갑니다' : 'AI가 먼저 완주했어요');
     T.haptic(win ? 'success' : 'error');
@@ -247,8 +251,7 @@
       g = null;
       busy = false;
       lockBet(false);
-      var nwl = $('yut-new');
-      if (nwl) { nwl.classList.add('primary'); nwl.classList.remove('secondary'); }
+      setButtons(false);
       renderBoard();
       updatePos();
       setTurn('idle');
@@ -266,6 +269,7 @@
     renderBoard();
     updatePos();
     setTurn('idle');
+    setButtons(false);
   });
 
   T.registerView('yut', {
@@ -273,6 +277,7 @@
       renderBoard();
       updatePos();
       setTurn(g && !g.over ? g.turn : 'idle');
+      setButtons(!!(g && !g.over));
     },
     leave: leave
   });
