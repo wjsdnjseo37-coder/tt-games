@@ -131,7 +131,7 @@ img,canvas{display:block;max-width:100%}
 .view.is-active{display:block;animation:viewIn .26s ease both}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-.view-head{display:flex;align-items:flex-start;gap:10px;margin:2px 0 14px}
+.view-head{display:flex;align-items:flex-start;gap:10px;margin:2px 0 12px}
 .view-head h2{margin:0;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
 .view-head p{margin:4px 0 0;font-size:11.5px;color:var(--muted-2);line-height:1.45}
 .back{
@@ -285,7 +285,7 @@ img,canvas{display:block;max-width:100%}
 .dice-sum b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums;margin-left:2px}
 .stage-note{font-size:11px;color:var(--muted-2);line-height:1.5;text-align:center}
 .stage-note b{color:#d9e8ff}
-.stage-note.center{text-align:center;margin:12px 4px 2px;min-height:16px}
+.stage-note.center{text-align:center;margin:8px 4px 2px;min-height:16px}
 
 /* ───────────── 선택 버튼 ───────────── */
 .picks{display:grid;gap:9px;margin:14px 0}
@@ -309,7 +309,7 @@ img,canvas{display:block;max-width:100%}
 
 /* ───────────── 배팅 패널 ───────────── */
 .bet-panel{
-  margin:14px 0;padding:13px 14px;border-radius:16px;
+  margin:12px 0;padding:12px 14px;border-radius:16px;
   background:var(--panel);border:1px solid var(--line);
 }
 .bet-panel.locked{opacity:.55;pointer-events:none}
@@ -365,7 +365,7 @@ img,canvas{display:block;max-width:100%}
 .stats b{color:#b9cdea;font-variant-numeric:tabular-nums}
 
 /* ───────────── 사다리 ───────────── */
-.modes{display:flex;gap:6px;padding:4px;border-radius:13px;background:var(--panel);border:1px solid var(--line);margin-bottom:12px}
+.modes{display:flex;gap:6px;padding:4px;border-radius:13px;background:var(--panel);border:1px solid var(--line);margin-bottom:10px}
 .modes button{
   flex:1;padding:9px 4px;border-radius:10px;font-size:11.5px;font-weight:700;color:var(--muted);
 }
@@ -441,9 +441,9 @@ img,canvas{display:block;max-width:100%}
 
 /* ───────────── 룰렛 ───────────── */
 .wheel-panel{
-  position:relative;margin:4px auto 0;
+  position:relative;margin:2px auto 0;
   display:grid;place-items:center;
-  padding:14px 0;
+  padding:10px 0;
 }
 .wheel-arrow{
   position:absolute;top:2px;left:50%;transform:translateX(-50%);

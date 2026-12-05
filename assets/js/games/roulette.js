@@ -31,7 +31,7 @@
   function resize() {
     canvas = $('rl-canvas');
     if (!canvas) return;
-    var w = Math.min(300, Math.max(240, canvas.parentElement.clientWidth - 10));
+    var w = Math.min(280, Math.max(230, canvas.parentElement.clientWidth - 10));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     SZ = w;
     canvas.width = Math.round(w * dpr);
