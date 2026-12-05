@@ -210,9 +210,9 @@ img,canvas{display:block;max-width:100%}
 .gc-go{font-size:11px;color:#7fb2e8;font-weight:700;margin-top:2px}
 
 .recent{display:flex;flex-direction:column;gap:7px}
-.recent .hrow{
+.hrow{
   display:flex;align-items:center;gap:8px;
-  padding:10px 12px;border-radius:12px;
+  padding:11px 12px;border-radius:12px;
   background:var(--panel);border:1px solid rgba(29,51,82,.8);
   font-size:11.5px;
 }
@@ -487,6 +487,7 @@ img,canvas{display:block;max-width:100%}
   font-size:11.5px;color:var(--muted-2);line-height:1.7;
 }
 .hlist .hrow{padding:11px 12px}
+.hlist .hrow:first-child{border-color:var(--line-2)}
 
 /* ───────────── 안내 ───────────── */
 .info-card{
