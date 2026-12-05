@@ -209,6 +209,7 @@
       var out = $('.bet-value', root);
       var paint = function () {
         if (out) out.textContent = fmt(state.bet) + ' P';
+        $$('[data-bet-view]').forEach(function (el) { el.textContent = fmt(state.bet) + ' P'; });
         $$('[data-amt]', root).forEach(function (b) {
           var v = b.dataset.amt === 'max' ? null : Number(b.dataset.amt);
           b.classList.toggle('active', v === state.bet);
