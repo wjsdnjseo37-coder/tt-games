@@ -49,7 +49,8 @@ img,canvas{display:block;max-width:100%}
   margin:0 auto;
   min-height:100dvh;
   padding-bottom:calc(88px + env(safe-area-inset-bottom));
-  overflow-x:hidden;
+  /* clip: sticky 헤더가 동작하도록 스크롤 컨테이너를 만들지 않는다 */
+  overflow-x:clip;
 }
 
 /* ───────────── 상단 ───────────── */
@@ -88,13 +89,20 @@ img,canvas{display:block;max-width:100%}
   white-space:nowrap;
 }
 
-.wallet-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+.wallet-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
 .wallet{display:flex;align-items:baseline;gap:7px;min-width:0}
 .wallet-label{font-size:10.5px;color:var(--muted-2);font-weight:600}
 .wallet-amount{display:flex;align-items:baseline;gap:3px}
 .wallet-amount b{font-size:21px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .wallet-amount i{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:700}
 .wallet-amount b.bump{animation:bump .35s ease}
+.sound{
+  flex:none;width:34px;height:32px;border-radius:10px;
+  display:grid;place-items:center;font-size:14px;
+  background:var(--panel);border:1px solid var(--line);
+  color:#a9c1de;margin-left:auto;
+}
+.sound[aria-pressed="false"]{color:#5f7796;background:#0b1524}
 .refill{
   display:flex;align-items:center;gap:5px;
   padding:7px 10px;border-radius:11px;
@@ -346,6 +354,10 @@ img,canvas{display:block;max-width:100%}
   background:transparent;border:1px solid var(--line-2);color:#a9c1de;font-size:12.5px;
   margin-top:12px;
 }
+.btn.secondary{
+  background:var(--panel);border:1px solid var(--line-2);color:#a9c1de;
+  box-shadow:none;
+}
 .stats{
   display:flex;justify-content:center;gap:14px;
   margin-top:14px;font-size:10px;color:var(--muted-2);
@@ -431,7 +443,7 @@ img,canvas{display:block;max-width:100%}
 .wheel-panel{
   position:relative;margin:4px auto 0;
   display:grid;place-items:center;
-  padding:18px 0;
+  padding:14px 0;
 }
 .wheel-arrow{
   position:absolute;top:2px;left:50%;transform:translateX(-50%);

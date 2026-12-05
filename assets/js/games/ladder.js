@@ -19,7 +19,7 @@
   };
 
   var canvas = null, ctx = null;
-  var W = 0, H = 400;
+  var W = 0, H = 360;
   var mode = 'lr', target = 0, parity = '홀';
   var rungs = [], prizes = [], revealed = false;
   var pathPts = null, progress = 1;
@@ -39,10 +39,13 @@
       var set = [];
       var c = 0;
       while (c < n - 1) {
-        if (Math.random() < 0.5) { set.push(c); c += 2; } else { c += 1; }
+        if (Math.random() < 0.55) { set.push(c); c += 2; } else { c += 1; }
       }
       out.push(set);
     }
+    // 너무 비어 보이지 않게 최소 3개의 발판을 보장
+    var total = out.reduce(function (a, s) { return a + s.length; }, 0);
+    if (total < 3) return makeRungs(n, rows);
     return out;
   }
 
@@ -243,7 +246,7 @@
     if (!canvas) return;
     var panel = canvas.parentElement;
     var w = Math.max(240, panel.clientWidth - 12);
-    var h = 400;
+    var h = 360;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = w; H = h;
     canvas.width = Math.round(w * dpr);

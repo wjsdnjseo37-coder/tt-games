@@ -397,6 +397,22 @@
     var refillBtn = document.getElementById('refill-btn');
     if (refillBtn) refillBtn.addEventListener('click', refill);
 
+    var soundBtn = document.getElementById('sound-btn');
+    function paintSound() {
+      if (!soundBtn) return;
+      soundBtn.textContent = state.sound ? '🔊' : '🔇';
+      soundBtn.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+    }
+    if (soundBtn) {
+      soundBtn.addEventListener('click', function () {
+        state.sound = !state.sound;
+        save(); paintSound();
+        toast(state.sound ? '효과음을 켰어요' : '효과음을 껐어요');
+        if (state.sound) sfx.click();
+      });
+    }
+    paintSound();
+
     var clearBtn = document.getElementById('history-clear');
     if (clearBtn) {
       clearBtn.addEventListener('click', function () {

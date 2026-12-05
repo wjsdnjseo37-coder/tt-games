@@ -155,6 +155,8 @@
     g = { bet: bet, p: 0, a: 0, turn: 'p', over: false };
     busy = false;
     lockBet(true);
+    var nw = $('yut-new');
+    if (nw) { nw.classList.remove('primary'); nw.classList.add('secondary'); }
     renderBoard();
     updatePos();
     setTurn('p');
@@ -174,6 +176,8 @@
       detail: (win ? '내가 완주' : 'AI 완주') + ' · ' + g.p + ':' + g.a
     });
     lockBet(false);
+    var nwb = $('yut-new');
+    if (nwb) { nwb.classList.add('primary'); nwb.classList.remove('secondary'); }
     setTurn('end');
     showMsg(win ? '완주! 🎉 판돈을 가져갑니다' : 'AI가 먼저 완주했어요');
     T.haptic(win ? 'success' : 'error');
@@ -243,6 +247,8 @@
       g = null;
       busy = false;
       lockBet(false);
+      var nwl = $('yut-new');
+      if (nwl) { nwl.classList.add('primary'); nwl.classList.remove('secondary'); }
       renderBoard();
       updatePos();
       setTurn('idle');

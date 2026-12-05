@@ -6,10 +6,10 @@
   'use strict';
   var T = window.TT;
 
-  // 칸별 배당표 (환수율 8칸 94% / 12칸 96%)
+  // 칸별 배당표 (환수율 8칸 94% / 12칸 96%) — 꽝과 배당이 번갈아 나오도록 배치
   var TABLES = {
-    8: [0, 0, 0, 0.5, 1, 1, 2, 3],
-    12: [0, 0, 0, 0.5, 0.5, 0.5, 1, 1, 1, 2, 2, 3]
+    8: [0, 1, 0, 2, 0.5, 0, 1, 3],
+    12: [0, 1, 0.5, 2, 0, 1, 0.5, 3, 0, 1, 0.5, 2]
   };
   var STYLE = {
     0: { fill: '#243a56', text: '#8ea4c2', label: '꽝' },
@@ -31,7 +31,7 @@
   function resize() {
     canvas = $('rl-canvas');
     if (!canvas) return;
-    var w = Math.min(330, Math.max(240, canvas.parentElement.clientWidth - 10));
+    var w = Math.min(300, Math.max(240, canvas.parentElement.clientWidth - 10));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     SZ = w;
     canvas.width = Math.round(w * dpr);
