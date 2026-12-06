@@ -107,7 +107,7 @@
   }
 
   function unmount() { if (G) { G.dead = true; G.done = true; } G = null; }
-  function $(s) { return G.root.querySelector(s); }
+  function $(s) { return G && G.root ? G.root.querySelector(s) : null; }
 
   function idle() {
     G.busy = false; G.ctx.setBusy(false); G.done = true;
@@ -229,6 +229,7 @@
 
   /* ══════════════════════ 그리기 ══════════════════════ */
   function paint(force) {
+    if (!G || !G.root) return;
     var meBox = $('#sd-mehand'), aiBox = $('#sd-aihand');
     if (force) meBox.innerHTML = '';
     while (meBox.children.length < G.me.length) {
@@ -253,6 +254,7 @@
   }
 
   function peekHand() {
+    if (!G || !G.root) return;
     if (G.revealed) return;
     $('#sd-mehand').querySelectorAll('.hw').forEach(function (n) {
       n.addEventListener('click', function () {
@@ -306,6 +308,7 @@
   }
 
   function showAiAct(act) {
+    if (!G || !G.root) return;
     var txt = act.type === 'fold' ? '다이' : act.type === 'raise' ? (act.kind || '하프') : act.type === 'call' ? '콜' : '체크';
     var chip = T.el('div', 'roundtag', G.aiName + ' · ' + txt);
     chip.style.position = 'absolute';
@@ -331,6 +334,7 @@
   }
 
   function floatChip(who, amt) {
+    if (!G || !G.root) return;
     if (!amt) return;
     var el = T.el('div', 'badge-chip gold', (who === 'me' ? '+' : '-') + T.fmt(amt) + 'P');
     el.style.position = 'absolute';

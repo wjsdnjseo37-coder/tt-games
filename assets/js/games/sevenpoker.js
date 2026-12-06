@@ -78,7 +78,7 @@
   }
 
   function unmount() { if (G) { G.dead = true; G.resolvePlayer = null; G.choiceResolve = null; } G = null; }
-  function $(s) { return G.root.querySelector(s); }
+  function $(s) { return G && G.root ? G.root.querySelector(s) : null; }
 
   /* ══════════════════════ 대기 ══════════════════════ */
   function idle() {
@@ -306,6 +306,7 @@
   }
 
   function showAct(p, act) {
+    if (!G || !G.root) return;
     var txt = act.type === 'fold' ? '폴드' : act.type === 'raise' ? (act.kind || '레이즈') : act.type === 'call' ? '콜' : '체크';
     var el = T.el('div', 'roundtag', txt);
     el.style.position = 'absolute'; el.style.zIndex = 8;
@@ -369,18 +370,21 @@
   }
 
   function markTurn(i) {
+    if (!G || !G.root) return;
     T.$$('.pk-seat', G.root).forEach(function (s) { s.classList.remove('turn'); });
     if (i === 0) { var me = $('.pk-me .seatchip'); if (me) me.style.boxShadow = 'inset 0 0 0 1.5px rgba(255,220,120,.8),0 0 18px rgba(255,200,80,.4)'; return; }
     var seat = $('[data-seat="' + i + '"]');
     if (seat) seat.classList.add('turn');
   }
   function clearTurn() {
+    if (!G || !G.root) return;
     T.$$('.pk-seat', G.root).forEach(function (s) { s.classList.remove('turn'); });
     var me = $('.pk-me .seatchip'); if (me) me.style.boxShadow = '';
   }
 
   /* ══════════════════════ 그리기 ══════════════════════ */
   function paintAll() {
+    if (!G || !G.root) return;
     paintCards();
     paintChips();
     $('#pk-pot').textContent = T.fmt(G.pot);
@@ -413,6 +417,7 @@
   }
 
   function paintChips() {
+    if (!G || !G.root) return;
     G.players.forEach(function (p) {
       var ch = $('[data-chips="' + p.i + '"]');
       if (ch) ch.textContent = T.fmt(p.stack);
@@ -420,6 +425,7 @@
   }
 
   function paintCards(force) {
+    if (!G || !G.root) return;
     G.players.forEach(function (p) {
       var box = $('[data-cards="' + p.i + '"]');
       if (!box) return;

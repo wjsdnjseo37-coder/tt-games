@@ -91,7 +91,7 @@
   }
 
   function unmount() { if (G) { G.dead = true; G.over = true; } G = null; }
-  function $(s) { return G.root.querySelector(s); }
+  function $(s) { return G && G.root ? G.root.querySelector(s) : null; }
 
   /* ══════════════════════ 대기 · 시작 ══════════════════════ */
   function idle() {
@@ -402,6 +402,7 @@
   }
 
   function flash(who, text) {
+    if (!G || !G.root) return;
     var box = T.el('div', 'mg-ribbon', text);
     box.style.color = who === 'me' ? '#c9ffe6' : '#ffd2d8';
     G.root.appendChild(box);
@@ -517,6 +518,8 @@
   }
 
   function paintScores() {
+    if (!G || !G.root) return;
+    if (!G || !G.root) return;
     var ms = scoreOf('me'), as = scoreOf('ai');
     var me = $('#mg-myscore'), ai = $('#mg-aiscore');
     if (me) me.textContent = ms.total;
@@ -608,6 +611,7 @@
 
   /* ══════════════════════ 그리기 ══════════════════════ */
   function renderFloor(pop) {
+    if (!G || !G.root) return;
     var box = $('#mg-floor');
     if (!box) return;
     box.innerHTML = '';
@@ -623,6 +627,7 @@
   }
 
   function renderHand() {
+    if (!G || !G.root) return;
     var box = $('#mg-hand');
     if (!box) return;
     box.innerHTML = '';
@@ -647,6 +652,7 @@
   }
 
   function renderAiHand() {
+    if (!G || !G.root) return;
     var box = $('#mg-aihand');
     if (!box) return;
     box.innerHTML = '';
@@ -656,6 +662,7 @@
   }
 
   function renderCaps(sel, cards, score) {
+    if (!G || !G.root) return;
     var box = $(sel);
     if (!box) return;
     var groups = { gwang: [], yeol: [], tti: [], pi: [] };
@@ -685,6 +692,7 @@
   }
 
   function paintBadges() {
+    if (!G || !G.root) return;
     var box = $('#mg-badges');
     if (!box) return;
     var out = '';

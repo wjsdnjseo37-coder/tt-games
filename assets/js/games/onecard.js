@@ -65,7 +65,7 @@
   }
 
   function unmount() { if (G) { G.dead = true; G.over = true; } G = null; }
-  function $(s) { return G.root.querySelector(s); }
+  function $(s) { return G && G.root ? G.root.querySelector(s) : null; }
 
   function idle() {
     G.busy = false; G.ctx.setBusy(false); G.over = true; G.canPick = false;
@@ -290,11 +290,13 @@
 
   /* ══════════════════════ 그리기 ══════════════════════ */
   function renderAll() {
+    if (!G || !G.root) return;
     renderHands();
     renderCenter();
   }
 
   function renderCenter() {
+    if (!G || !G.root) return;
     var box = $('#oc-discard');
     box.innerHTML = '';
     G.discard.slice(-3).forEach(function (c) {
@@ -307,6 +309,7 @@
   }
 
   function renderHands() {
+    if (!G || !G.root) return;
     var mine = $('#oc-hand');
     mine.innerHTML = '';
     G.meHand.forEach(function (c) {
@@ -332,6 +335,7 @@
   }
 
   function renderAction() {
+    if (!G || !G.root) return;
     var bar = $('#oc-act');
     if (G.over) return;
     bar.innerHTML = '';

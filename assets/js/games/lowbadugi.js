@@ -76,7 +76,7 @@
   }
 
   function unmount() { if (G) { G.dead = true; G.done = true; G.changeResolve = null; G.betResolve = null; } G = null; }
-  function $(s) { return G.root.querySelector(s); }
+  function $(s) { return G && G.root ? G.root.querySelector(s) : null; }
 
   function idle() {
     G.busy = false; G.ctx.setBusy(false); G.done = true;
@@ -303,6 +303,7 @@
       }
 
       function showAi(act) {
+    if (!G || !G.root) return;
         var txt = act.type === 'fold' ? '다이' : act.type === 'raise' ? '하프' : act.type === 'call' ? '콜' : '체크';
         var el = T.el('div', 'roundtag', AI_NAME + ' · ' + txt);
         el.style.position = 'absolute'; el.style.left = '50%'; el.style.top = '42%';
@@ -349,6 +350,7 @@
 
   /* ══════════════════════ 그리기 ══════════════════════ */
   function paint(force) {
+    if (!G || !G.root) return;
     var meBox = $('#bd-myhand'), aiBox = $('#bd-aihand');
     if (force) { meBox.innerHTML = ''; aiBox.innerHTML = ''; }
     while (meBox.children.length < G.me.length) {
@@ -380,6 +382,7 @@
   }
 
   function renderHand() {
+    if (!G || !G.root) return;
     var meBox = $('#bd-myhand');
     meBox.querySelectorAll('.pc').forEach(function (n, i) {
       n.classList.toggle('sel', !!G.sel[i]);

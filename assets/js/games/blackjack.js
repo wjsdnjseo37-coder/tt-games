@@ -65,7 +65,7 @@
   }
 
   function unmount() { if (G) G.dead = true; G = null; }
-  function $(s) { return G.root.querySelector(s); }
+  function $(s) { return G && G.root ? G.root.querySelector(s) : null; }
 
   function idle() {
     G.busy = false; G.ctx.setBusy(false); G.done = true;
@@ -207,6 +207,7 @@
   }
 
   function paint(force) {
+    if (!G || !G.root) return;
     var meBox = $('#bj-me'), dvBox = $('#bj-dealer');
     if (force) { meBox.innerHTML = ''; dvBox.innerHTML = ''; }
     while (meBox.children.length < G.me.length) {
