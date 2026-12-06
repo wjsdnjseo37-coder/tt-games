@@ -186,7 +186,7 @@
   z-index:1;
 }
 .pk-table::after{content:"♠";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  font-size:150px;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+  font-size:190px;color:rgba(255,255,255,.06);line-height:1;pointer-events:none}
 .pk-table::before{content:"";position:absolute;inset:16px;border-radius:50%/46%;border:1px dashed rgba(255,235,180,.16)}
 
 .pk-seats{position:static;z-index:3;flex:1;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:6px 6px 0;min-height:0}
@@ -198,17 +198,17 @@
 .pk-seat .seat-id b{font-size:9.5px;max-width:52px}
 .pk-seat .seat-id small{font-size:7px}
 .pk-seat .mini{display:flex;margin-top:3px;padding-left:2px}
-.pk-seat .mini .pc{--w:17px;margin-left:-7px;transition:transform .2s}
+.pk-seat .mini .pc{--w:20px;margin-left:-8px;transition:transform .2s}
 .pk-seat .mini .pc:first-child{margin-left:0}
 .pk-seat.fold{opacity:.45;filter:grayscale(.7)}
 .pk-seat.turn .seatchip{box-shadow:inset 0 0 0 1.5px rgba(255,220,120,.8),0 0 18px rgba(255,200,80,.4)}
 .pk-seat.win .seatchip{box-shadow:inset 0 0 0 1.5px rgba(120,240,190,.9),0 0 18px rgba(80,240,180,.45)}
 .pk-bet{display:none}
-.pk-center{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pk-center{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px}
 .pk-me{position:relative;z-index:4;padding:0 10px 4px}
 .pk-me .rowtop{display:flex;align-items:center;gap:8px;padding:0 2px 4px}
 .pk-me .mycards{display:flex;justify-content:center;align-items:flex-end;min-height:74px}
-.pk-me .mycards .pc{--w:40px;margin-left:-14px;transition:transform .18s}
+.pk-me .mycards .pc{--w:44px;margin-left:-16px;transition:transform .18s}
 .pk-me .mycards .pc:first-child{margin-left:0}
 .pk-me .mycards .pc.kept{transform:translateY(-7px)}
 

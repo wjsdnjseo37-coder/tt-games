@@ -55,6 +55,7 @@
           '<div class="pk-center">' +
             '<div class="roundtag" id="pk-round">테이블 입장</div>' +
             '<div class="pot"><span>POT</span><b id="pk-pot">0</b><i>P</i></div>' +
+            '<div class="potchips"><i></i><i></i><i></i></div>' +
           '</div>' +
         '</div>' +
         '<div class="pk-me">' +
