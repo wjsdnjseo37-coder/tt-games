@@ -127,7 +127,7 @@ svg{display:block}
 .bnr-suits i{font-style:normal;font-size:24px;line-height:1;color:#ffe9a8;opacity:.95}
 .bnr-suits i:nth-child(2),.bnr-suits i:nth-child(4){opacity:.65}
 .bnr-hw{display:flex;transform:rotate(-8deg)}
-.bnr-hw span{display:block;width:40px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.55)}
+.bnr-hw span{display:block;width:40px;aspect-ratio:2/3;border-radius:5px;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 0 1px rgba(120,10,16,.4)}
 .bnr-hw span svg{width:100%;height:100%;display:block}
 .bnr-hw span:nth-child(2){margin-left:-8px;transform:rotate(10deg) translateY(-2px)}
 .bnr-stack{position:relative;width:64px;height:66px}
@@ -187,7 +187,7 @@ svg{display:block}
 .chan-art-big.gold{color:#ffe9a8}
 .chan-hw{display:flex;gap:4px;transform:rotate(-8deg)}
 .chan-fan{display:flex;transform:rotate(-6deg)}
-.hw-mini{display:block;width:38px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;box-shadow:0 5px 12px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.3);background:#f8f2e1}
+.hw-mini{display:block;width:38px;aspect-ratio:2/3;border-radius:5px;overflow:hidden;box-shadow:0 5px 12px rgba(0,0,0,.55),0 0 0 1px rgba(120,10,16,.35);background:#fdf8ea}
 .hw-mini svg{width:100%;height:100%;display:block}
 .chan-hw .hw-mini:nth-child(2){transform:rotate(12deg) translateY(-3px)}
 .chan-fan .hw-mini{margin-left:-9px}
@@ -386,26 +386,33 @@ svg{display:block}
 /* ══════════════════════ 화투 카드 ══════════════════════ */
 .hw{
   --hww:44px;
-  position:relative;flex:none;width:var(--hww);aspect-ratio:2/3;border-radius:4px;overflow:hidden;
-  background:#f8f2e1;box-shadow:0 2px 6px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.12);
+  position:relative;flex:none;width:var(--hww);aspect-ratio:2/3;border-radius:5px;overflow:hidden;
+  background:#fdf8ea;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.18) inset,
+    0 2px 3px rgba(0,0,0,.4),
+    0 4px 9px -2px rgba(0,0,0,.5),
+    0 0 0 1px rgba(120,10,16,.28);
   transition:transform .14s ease,box-shadow .14s ease;
 }
 .hw svg{width:100%;height:100%;display:block}
 .hw.back{
   background:
-    repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 1.5px,transparent 1.5px 7px),
-    radial-gradient(circle at 50% 50%,rgba(255,225,170,.16) 0 34%,transparent 35%),
-    linear-gradient(155deg,#9a3040,#661826 60%,#430e18);
+    radial-gradient(120% 70% at 26% 8%,rgba(255,150,120,.26),transparent 62%),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.055) 0 2px,transparent 2px 8px),
+    radial-gradient(circle at 50% 50%,rgba(255,225,170,.18) 0 34%,transparent 35%),
+    linear-gradient(158deg,#a01a20,#6b0f16 58%,#40080d);
   display:grid;place-items:center;
-  box-shadow:inset 0 0 0 1px rgba(255,220,160,.28),0 2px 6px rgba(0,0,0,.5);
+  box-shadow:inset 0 0 0 1.5px rgba(255,214,150,.4),inset 0 0 14px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.5);
 }
 .hw-back-mark{
   display:grid;place-items:center;
-  width:58%;aspect-ratio:1;border-radius:50%;
-  border:1px solid rgba(255,225,170,.55);
-  color:rgba(255,232,180,.9);font-weight:700;
+  width:56%;aspect-ratio:1;border-radius:50%;
+  border:1px solid rgba(255,226,170,.65);
+  color:rgba(255,236,190,.95);font-weight:700;
   font-size:calc(var(--hww) * .3);line-height:1;
-  background:rgba(0,0,0,.14);
+  background:radial-gradient(circle,rgba(255,200,120,.18),rgba(0,0,0,.2));
+  text-shadow:0 1px 2px rgba(0,0,0,.6);
 }
 .hw.lg{--hww:74px;border-radius:6px}
 .hw.fl{--hww:41px}
