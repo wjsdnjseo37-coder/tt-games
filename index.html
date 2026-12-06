@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05090f">
+<meta name="theme-color" content="#071520">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>TT GAMES · 가상 포인트 카드게임</title>
-<meta name="description" content="세븐포커·블랙잭·섯다·뉴맞고·원카드를 게임 전용 가상 포인트로 즐기는 카드게임 앱.">
+<title>TT GAMES · 한게임 스타일 가상 포인트 카드게임</title>
+<meta name="description" content="신맞고·섯다·세븐포커·로우바둑이·블랙잭·원카드를 게임 전용 가상 포인트로 즐기는 카드게임 앱.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23f0b429'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='bold' fill='%232a1c00' text-anchor='middle'%3ETT%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/style.css?v20261206u">
+<link rel="stylesheet" href="assets/css/style.css?v20261206w">
+<link rel="stylesheet" href="assets/css/tables.css?v20261206w">
 <!-- 텔레그램 미니앱 SDK · 일반 브라우저에서는 조용히 무시됩니다 -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -18,32 +19,57 @@
 
   <!-- ══════════════════════ 로비 ══════════════════════ -->
   <section class="screen" id="lobby-screen">
-    <header class="lobby-head">
-      <div class="brand-row">
-        <div class="logo">TT</div>
-        <div class="brand-text"><b>TT GAMES</b><small>가상 포인트 카드게임</small></div>
-        <div class="who"><span id="who-name">게스트</span><span id="who-badge">웹</span></div>
-        <button class="sound-btn" data-sound type="button" aria-label="효과음 켜기/끄기" aria-pressed="true"></button>
+    <header class="lobby-top">
+      <div class="top-row">
+        <div class="profile">
+          <div class="avatar sm" id="lobby-avatar"></div>
+          <div class="pinfo">
+            <b id="who-name">게스트</b>
+            <span><i class="lvb" id="user-lv">Lv.1</i><em id="who-badge">웹</em></span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="btn-attend" type="button" aria-label="출석 체크">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zm12 8H5v10h14zM5 8h14V6H5zm3 4h3v3H8z"/></svg>
+            <span class="dot"></span>
+          </button>
+          <button class="icon-btn" id="btn-mission" type="button" aria-label="오늘의 미션">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-2.2a3 3 0 0 0-4.6-3.9L12 4.4l-1.2-1.3A3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h2v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9h2V8a1 1 0 0 0-1-1zM9 5.6a1 1 0 1 1 1.4 1.4L9 8.4 7.6 7A1 1 0 0 1 9 5.6zM15 5.6A1 1 0 0 1 16.4 7L15 8.4 13.6 7A1 1 0 0 1 15 5.6zM18 19H6v-8h12z"/></svg>
+            <span class="dot"></span>
+          </button>
+          <button class="sound-btn" data-sound type="button" aria-label="효과음 켜기/끄기" aria-pressed="true"></button>
+        </div>
       </div>
-      <div class="wallet-bar">
-        <div class="wallet">
-          <span class="w-label">보유 포인트</span>
+
+      <div class="vault">
+        <div class="vault-pill">
+          <span class="coin"></span>
           <b id="points" data-points>100,000</b><i>P</i>
         </div>
-        <button class="charge" id="refill-btn" type="button">무료 충전 <b>+10,000</b></button>
+        <button class="btn-charge" id="refill-btn" type="button"><span>+</span>무료충전</button>
       </div>
     </header>
 
     <div class="screen-body">
-      <div class="banner tone-a" id="banner"></div>
+      <div class="hero-wrap"><div class="hero" id="hero"></div></div>
 
-      <div class="sec-head"><h2>게임장</h2><span>5 GAMES</span></div>
-      <div class="channels" id="channels"></div>
+      <div class="quick-row">
+        <button class="quick" id="q-attend" type="button"><span class="qi gold">📅</span><b>출석체크</b></button>
+        <button class="quick" id="q-charge" type="button"><span class="qi mint">🪙</span><b>무료충전</b></button>
+        <button class="quick" id="q-mission" type="button"><span class="qi blue">🎁</span><b>오늘의 미션</b></button>
+        <button class="quick" id="q-rank" type="button"><span class="qi pink">🏆</span><b>내 기록</b></button>
+      </div>
+
+      <div class="sec-head"><h2>전체 게임</h2><span id="game-count">6 GAMES</span></div>
+      <div class="game-grid" id="game-grid"></div>
 
       <div class="sec-head"><h2>내 기록</h2><span>MY RECORD</span></div>
-      <div class="lobby-stats" id="lobby-stats"></div>
+      <div class="summary" id="lobby-stats"></div>
 
-      <p class="notice-mini">모든 포인트는 게임 전용 가상 포인트이며 금전적 가치가 없습니다.<br>포인트가 부족하면 언제든 무료로 충전할 수 있습니다.</p>
+      <p class="notice-mini">
+        모든 포인트는 <b>게임 전용 가상 포인트</b>이며 금전적 가치가 없습니다.<br>
+        충전은 무료이고 횟수 제한이 없으며, 현금·환전·결제 기능은 제공하지 않습니다.
+      </p>
     </div>
 
     <nav class="tabbar" aria-label="주요 메뉴">
@@ -65,9 +91,11 @@
   <!-- ══════════════════════ 게임 테이블 ══════════════════════ -->
   <section class="screen" id="table-screen" hidden>
     <header class="tbar">
-      <button class="tbar-back" id="tbar-back" type="button" aria-label="게임 나가기">✕</button>
+      <button class="tbar-back" id="tbar-back" type="button" aria-label="게임 나가기">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15.4 4.6 8 12l7.4 7.4 1.4-1.4L10.8 12l6-6z" fill="currentColor"/></svg>
+      </button>
       <div class="tbar-title"><b id="tbar-name">게임</b><small id="tbar-sub">TABLE</small></div>
-      <div class="tbar-points"><b data-points>0</b>P</div>
+      <div class="tbar-points"><b data-points>0</b><i>P</i></div>
       <button class="sound-btn" data-sound type="button" aria-label="효과음 켜기/끄기" aria-pressed="true"></button>
     </header>
     <div class="table-body" id="table-body"></div>
@@ -81,7 +109,7 @@
     <div class="screen-body">
       <div class="summary" id="history-summary"></div>
       <div class="hlist" id="history-list"></div>
-      <button class="btn ghost" id="history-clear" type="button" style="margin-top:12px">기록 지우기</button>
+      <button class="gbtn ghost block" id="history-clear" type="button" style="margin-top:12px;height:44px">기록 지우기</button>
       <p class="tiny-note">기록은 이 기기의 브라우저에만 저장됩니다.</p>
     </div>
     <nav class="tabbar" aria-label="주요 메뉴">
@@ -107,30 +135,30 @@
     </header>
     <div class="screen-body">
       <div class="info-card">
-        <h3><i>🎯</i>게임 종목</h3>
-        <div class="rule-row"><b>세븐포커</b><span>3장으로 시작해 7장까지 받으며 5번 베팅. 7장 중 최고 5장으로 승부합니다. 체크·콜·레이즈·폴드.</span></div>
+        <h3><i>🎴</i>게임 종목</h3>
+        <div class="rule-row"><b>신맞고</b><span>10장씩 나누고 바닥 8장. 같은 월 패를 먹고 뒤집기로 한 장 더. 광·열끗·띠·피 점수로 7점 이상에서 고/스톱. 뻑·쪽·따닥·쓸·폭탄·흔들기와 피박·광박·멍따 정산.</span></div>
+        <div class="rule-row"><b>섯다</b><span>1~10월 화투 20장 중 두 장. 38광땡 &gt; 18광땡 &gt; 13광땡 &gt; 땡 &gt; 알리 &gt; 독사 &gt; … &gt; 끗 &gt; 망통. 하프·따당·콜·체크·다이.</span></div>
+        <div class="rule-row"><b>세븐포커</b><span>3장(히든 2·오픈 1)으로 시작해 7장까지. 스트리트마다 베팅하고 7장 중 최고 5장으로 승부. 로열플러시 ~ 하이카드.</span></div>
+        <div class="rule-row"><b>로우바둑이</b><span>4장을 받아 아침·점심·저녁 세 번, 최대 4장 교환. 무늬가 겹치지 않고 숫자가 낮을수록 강함. 골프(A-2-3-4)·세컨드·써드·메이드·베이스.</span></div>
         <div class="rule-row"><b>블랙잭</b><span>21에 가깝게. 히트·스탠드·더블다운, A는 1/11 자동 계산, 블랙잭은 1.5배 정산.</span></div>
-        <div class="rule-row"><b>섯다</b><span>화투 1~10월 20장 중 두 장. 38광땡 &gt; 18광땡 &gt; 13광땡 &gt; 땡 &gt; 알리 &gt; 독사 &gt; 구삥 &gt; 장삥 &gt; 장사 &gt; 세륙 &gt; 끗 &gt; 망통.</span></div>
-        <div class="rule-row"><b>뉴맞고</b><span>10장씩 나누고 바닥 8장. 같은 월 패를 먹고, 뒤집기로 한 장 더. 광·열끗·띠·피 점수, 7점 이상에서 고/스톱.</span></div>
-        <div class="rule-row"><b>원카드</b><span>무늬 또는 숫자가 같은 카드를 냅니다. 2·조커는 상대에게 2장, A는 상대 턴 스킵. 1장 남으면 원카드 선언.</span></div>
+        <div class="rule-row"><b>원카드</b><span>무늬 또는 숫자가 같은 카드. 2·조커는 상대에게 2장, A는 상대 턴 스킵. 1장 남으면 원카드 선언.</span></div>
       </div>
 
       <div class="info-card">
         <h3><i>🪙</i>포인트 정책</h3>
-        <p>시작 포인트 <b>100,000 P</b>. 부족하면 상단의 <b>무료 충전 +10,000 P</b> 버튼으로 언제든, 횟수 제한 없이 충전할 수 있습니다.</p>
+        <p>시작 포인트 <b>100,000 P</b>. 부족하면 상단의 <b>무료 충전</b> 버튼으로 언제든, 횟수 제한 없이 충전할 수 있습니다.</p>
         <p>모든 포인트는 <b>게임 전용 가상 포인트</b>이며 금전적 가치가 없습니다. 회원가입·서버 저장·정산 기능은 <b>없습니다</b>. 충전은 무료이고 횟수 제한이 없습니다.</p>
         <p>기록은 이 브라우저의 localStorage에만 저장되고 서버로 전송되지 않습니다.</p>
       </div>
 
       <div class="info-card">
-        <h3><i>🌐</i>텔레그램 미니앱</h3>
-        <p>이 앱은 텔레그램 Web App SDK를 포함합니다. 봇의 Web App URL로 등록하면 미니앱으로 바로 열리고, <b>ready()</b>·<b>expand()</b>와 뷰포트 높이에 맞춰 전체 화면으로 표시됩니다.</p>
-        <p class="tiny-note">일반 브라우저에서는 접속자가 <b>게스트</b>로 표시됩니다.</p>
+        <h3><i>🔊</i>사운드 · 연출</h3>
+        <p>화투패 치는 소리, 칩 던지는 소리, 승리 팡파르를 Web Audio로 직접 합성합니다. 상단 스피커 버튼으로 언제든 끌 수 있으며 설정은 기억됩니다.</p>
       </div>
 
       <div class="info-card">
-        <h3><i>🔊</i>사운드</h3>
-        <p>카드 섞기·딜·칩 베팅·승리 팡파르 등 효과음은 Web Audio로 직접 합성합니다. 상단 스피커 버튼으로 언제든 끌 수 있습니다.</p>
+        <h3><i>🌐</i>텔레그램 미니앱</h3>
+        <p>텔레그램 Web App URL로 등록하면 미니앱으로 바로 열리고 전체 화면으로 표시됩니다. 일반 브라우저에서는 접속자가 <b>게스트</b>로 표시됩니다.</p>
       </div>
 
       <p class="tiny-note">TT GAMES · 정적 HTML/CSS/JS · GitHub Pages<br>© 2026 TT GAMES</p>
@@ -151,17 +179,22 @@
     </nav>
   </section>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- 오버레이 -->
+  <div class="room-modal" id="room-modal" hidden></div>
   <div class="sheet" id="sheet" hidden></div>
+  <div id="modal-root"></div>
+  <div id="fx-layer"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<script src="assets/js/core.js?v20261206u"></script>
-<script src="assets/js/cards.js?v20261206u"></script>
-<script src="assets/js/hwatu.js?v20261206u"></script>
-<script src="assets/js/games/sevenpoker.js?v20261206u"></script>
-<script src="assets/js/games/blackjack.js?v20261206u"></script>
-<script src="assets/js/games/seotda.js?v20261206u"></script>
-<script src="assets/js/games/matgo.js?v20261206u"></script>
-<script src="assets/js/games/onecard.js?v20261206u"></script>
+<script src="assets/js/core.js?v20261206w"></script>
+<script src="assets/js/cards.js?v20261206w"></script>
+<script src="assets/js/hwatu.js?v20261206w"></script>
+<script src="assets/js/games/matgo.js?v20261206w"></script>
+<script src="assets/js/games/seotda.js?v20261206w"></script>
+<script src="assets/js/games/sevenpoker.js?v20261206w"></script>
+<script src="assets/js/games/lowbadugi.js?v20261206w"></script>
+<script src="assets/js/games/blackjack.js?v20261206w"></script>
+<script src="assets/js/games/onecard.js?v20261206w"></script>
 </body>
 </html>

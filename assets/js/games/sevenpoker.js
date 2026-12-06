@@ -1,203 +1,202 @@
 /* ============================================================
-   TT GAMES · games/sevenpoker.js — 세븐 포커 (7 Card Poker)
-   플레이어 + AI 2명 · 3장 시작(2장 히든·1장 오픈) · 5차 베팅 · 7장 족보
+   TT GAMES · games/sevenpoker.js — 한게임 세븐포커 (4인)
+   3장(히든 2 · 오픈 1) → 초이스 → 5차 베팅 → 7장 최고 5장
+   타원 우드+그린 펠트 · 칩 팟 · 족보 하이라이트
    ============================================================ */
 (function () {
   'use strict';
   var T = window.TT;
   var C = window.TT_CARDS;
+  var G = null;
 
   var AI_NAMES = ['벚꽃', '한강', '백호'];
-
-  var G = null; // 현재 마운트 상태
+  var AI_AVS = [3, 2, 5];
 
   var game = {
     id: 'sevenpoker',
-    name: '세븐포커',
+    name: '한게임 세븐포커',
     short: '세븐포커',
     sub: '7 CARD POKER',
     tagline: '7장으로 완성하는 최고의 패',
     badge: '인기',
-    tint: '#5b8dff',
+    live: 'AI 3명',
+    tint: 'rgba(120,170,255,.5)',
     minStake: 1000,
-    rule: '3장(2장 히든·1장 오픈)으로 시작 → 4·5·6·7번째 카드를 한 장씩 받으며 5번 베팅 → 7장 중 최고 5장으로 승부',
-    art: '<div class="chan-suits"><i>♠</i><i>♥</i><i>♣</i><i>♦</i></div><div class="chan-art-big">7</div>',
-
+    rule: '3장 → 초이스 → 4·5·6·7장 · 스트리트마다 베팅',
+    art: function () {
+      return '<div class="pips"><i>♠</i><i>♥</i></div><span class="big">7</span>';
+    },
     mount: mount,
-    unmount: unmount
+    unmount: unmount,
+    abort: function () { if (G) { G.dead = true; } }
   };
 
-  function mount(host, context) {
+  function mount(host, ctx) {
     G = {
-      host: host,
-      ctx: context,
-      dead: false,
-      stake: T.state.stakes[game.id] || 5000,
-      busy: false,
-      players: [],
-      pot: 0,
-      phase: 0,
-      resolvePlayer: null,
-      root: null
+      host: host, ctx: ctx, dead: false, busy: false,
+      room: ctx.room, stake: ctx.stake || 5000,
+      players: [], pot: 0, phase: 0, resolvePlayer: null, choiceResolve: null
     };
     host.innerHTML =
       '<div class="tbl poker">' +
-        '<div class="seats">' +
-          '<div class="seat" data-seat="1">' +
-            '<div class="seat-top"><span class="ava ai">🤖</span>' +
-              '<div class="seat-id"><b>' + AI_NAMES[1] + '</b><small>AI</small></div>' +
-              '<span class="chips" data-chips="1">-</span></div>' +
-            '<div class="mini-cards" data-cards="1"></div>' +
-          '</div>' +
-          '<div class="seat" data-seat="2">' +
-            '<div class="seat-top"><span class="ava ai">🤖</span>' +
-              '<div class="seat-id"><b>' + AI_NAMES[2] + '</b><small>AI</small></div>' +
-              '<span class="chips" data-chips="2">-</span></div>' +
-            '<div class="mini-cards" data-cards="2"></div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="potzone">' +
-          '<div class="roundtag" id="pk-round">테이블 입장</div>' +
-          '<div class="pot"><span>POT</span><b id="pk-pot">0</b><i>P</i></div>' +
-          '<div class="pot-chips"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>' +
-          '<div class="table-intro" id="pk-intro">' +
-            '<div class="ti-row"><b>3장</b><span>2장 히든 + 1장 오픈으로 시작</span></div>' +
-            '<div class="ti-row"><b>5번</b><span>카드마다 베팅 · 체크·콜·레이즈·폴드</span></div>' +
-            '<div class="ti-row"><b>7장</b><span>최고 5장 조합으로 팟을 가져갑니다</span></div>' +
+        '<div class="felt"></div><div class="woodrim"></div>' +
+        '<div class="pk-table"></div>' +
+        '<div class="pk-seats">' +
+          [1, 2, 3].map(function (i) {
+            return '<div class="pk-seat p' + i + '" data-seat="' + i + '">' +
+              '<div class="seatchip">' +
+                '<div class="avatar sm" data-av="' + i + '"></div>' +
+                '<div class="seat-id"><b>' + AI_NAMES[i - 1] + '</b><small><b data-chips="' + i + '">-</b>P</small></div>' +
+              '</div>' +
+              '<div class="mini" data-cards="' + i + '"></div>' +
+              '<div class="pk-bet" data-bet="' + i + '" hidden></div>' +
+            '</div>';
+          }).join('') +
+          '<div class="pk-center">' +
+            '<div class="roundtag" id="pk-round">테이블 입장</div>' +
+            '<div class="pot"><span>POT</span><b id="pk-pot">0</b><i>P</i></div>' +
           '</div>' +
         '</div>' +
-        '<div class="mezone">' +
-          '<div class="seat me-seat">' +
-            '<div class="seat-top"><span class="ava me">나</span>' +
-              '<div class="seat-id"><b>나</b><small>PLAYER</small></div>' +
-              '<span class="handname" id="pk-hand">-</span>' +
-              '<span class="chips" data-chips="0">-</span></div>' +
+        '<div class="pk-me">' +
+          '<div class="rowtop">' +
+            '<div class="seatchip" style="padding:3px 8px 3px 3px">' +
+              '<div class="avatar sm" data-av="0"></div>' +
+              '<div class="seat-id"><b>나</b><small><b data-chips="0">-</b>P</small></div>' +
+            '</div>' +
+            '<span class="handname dim" id="pk-hand">-</span>' +
           '</div>' +
           '<div class="mycards" data-cards="0"></div>' +
         '</div>' +
         '<div class="actionbar" id="pk-actions"></div>' +
       '</div>';
     G.root = host.querySelector('.tbl');
+    G.root.querySelectorAll('[data-av]').forEach(function (n) {
+      var i = Number(n.dataset.av);
+      n.innerHTML = T.avatar(i === 0 ? 0 : AI_AVS[i - 1]);
+    });
     idle();
   }
 
-  function unmount() {
-    if (G) G.dead = true;
-    G = null;
-  }
-
+  function unmount() { if (G) { G.dead = true; G.resolvePlayer = null; G.choiceResolve = null; } G = null; }
   function $(s) { return G.root.querySelector(s); }
 
-  /* ---------------------------------------------------------- 대기 화면 */
+  /* ══════════════════════ 대기 ══════════════════════ */
   function idle() {
-    G.busy = false;
-    G.ctx.setBusy(false);
+    G.busy = false; G.ctx.setBusy(false);
     $('#pk-round').textContent = '테이블 입장';
     $('#pk-pot').textContent = '0';
     $('#pk-hand').textContent = '-';
-    [0, 1, 2].forEach(function (i) {
+    $('#pk-hand').className = 'handname dim';
+    [0, 1, 2, 3].forEach(function (i) {
       var c = $('[data-cards="' + i + '"]');
       if (c) c.innerHTML = '';
       var ch = $('[data-chips="' + i + '"]');
-      if (ch) ch.textContent = i === 0 ? '-' : '-';
+      if (ch) ch.textContent = '-';
+      var bt = $('[data-bet="' + i + '"]');
+      if (bt) bt.hidden = true;
     });
-    var st = $('[data-stack="0"]');
-    if (st) st.textContent = '';
-    T.$$('.seat', G.root).forEach(function (s) { s.classList.remove('fold', 'turn', 'win'); });
+    T.$$('.pk-seat', G.root).forEach(function (s) { s.classList.remove('fold', 'turn', 'win'); });
 
     var bar = $('#pk-actions');
     bar.innerHTML = '';
     bar.className = 'actionbar idle';
-    var intro = $('#pk-intro');
-    if (intro) intro.hidden = false;
-    var picker = T.stakePicker({
-      label: '판돈',
-      hint: '이 포인트로 입장합니다 (보유 ' + T.fmt(T.state.points) + 'P)',
-      value: G.stake,
-      min: 1000,
-      step: 1000,
-      max: Math.max(1000, Math.min(100000, T.state.points)),
-      chips: [1, 5, 10, 20],
-      onChange: function (v) { G.stake = v; T.updateStake(game.id, v); }
-    });
-    bar.appendChild(picker);
-    var start = T.mkBtn('게임 시작', 'primary big', function () { startHand(); }, { sub: 'AI 2명과 대결' });
-    bar.appendChild(start);
-    var note = T.el('p', 'tbl-note', '앤티 ' + T.fmt(Math.max(100, Math.round(G.stake * 0.1 / 100) * 100)) + 'P · 베팅 단위 ' + T.fmt(betUnit(G.stake)) + 'P');
-    bar.appendChild(note);
+    var panel = T.el('div', 'intro-panel');
+    panel.style.position = 'relative'; panel.style.left = 'auto'; panel.style.top = 'auto';
+    panel.style.transform = 'none'; panel.style.width = '100%';
+    panel.innerHTML =
+      '<h4><span>' + G.room.name + '</span>' + T.fmt(G.stake) + ' P</h4>' +
+      '<div class="intro-row"><b>3장</b><span>히든 2장 + 오픈 1장으로 시작 · 초이스로 1장 교체</span></div>' +
+      '<div class="intro-row"><b>5번</b><span>4~7번째 카드를 받으며 스트리트마다 베팅</span></div>' +
+      '<div class="intro-row"><b>7장</b><span>최고 5장 조합으로 팟을 가져갑니다</span></div>';
+    bar.appendChild(panel);
+    bar.appendChild(T.mkBtn('게임 시작', 'primary big', startHand, { sub: 'AI 3명과 대결' }));
+    bar.appendChild(T.el('p', 'tbl-note', '앤티 ' + T.fmt(anteOf(G.stake)) + 'P · 베팅 단위 ' + T.fmt(betUnit(G.stake)) + 'P'));
   }
 
   function betUnit(stake) { return Math.max(100, Math.round(stake * 0.1 / 100) * 100); }
+  function anteOf(stake) { return Math.max(100, Math.round(stake * 0.05 / 100) * 100); }
 
-  /* ---------------------------------------------------------- 한 판 */
+  /* ══════════════════════ 한 판 ══════════════════════ */
   async function startHand() {
     var stake = G.stake;
-    if (!T.ensureFunds(stake)) return;
+    if (!T.ensureFunds(stake)) { return; }
     if (!T.spend(stake)) return;
 
     var unit = betUnit(stake);
-    var ante = unit;
-    G.busy = true;
-    G.ctx.setBusy(true);
-    G.pot = 0;
-    G.phase = 0;
+    G.busy = true; G.ctx.setBusy(true);
+    G.pot = 0; G.phase = 0;
     G.players = [
-      { i: 0, name: '나', human: true, cards: [], stack: stake, folded: false, roundBet: 0, total: 0 },
-      { i: 1, name: AI_NAMES[1], human: false, cards: [], stack: stake, folded: false, roundBet: 0, total: 0 },
-      { i: 2, name: AI_NAMES[2], human: false, cards: [], stack: stake, folded: false, roundBet: 0, total: 0 }
+      { i: 0, name: '나', human: true, cards: [], stack: stake, folded: false, roundBet: 0 },
+      { i: 1, name: AI_NAMES[0], human: false, cards: [], stack: stake, folded: false, roundBet: 0 },
+      { i: 2, name: AI_NAMES[1], human: false, cards: [], stack: stake, folded: false, roundBet: 0 },
+      { i: 3, name: AI_NAMES[2], human: false, cards: [], stack: stake, folded: false, roundBet: 0 }
     ];
-
     var deck = T.shuffle(C.deck52());
-    T.$$('.seat', G.root).forEach(function (s) { s.classList.remove('fold', 'win', 'turn'); });
+    T.$$('.pk-seat', G.root).forEach(function (s) { s.classList.remove('fold', 'win', 'turn'); });
 
-    // 앤티
-    G.players.forEach(function (p) { pay(p, ante); });
+    G.players.forEach(function (p) { pay(p, anteOf(stake)); });
     paintAll();
     T.sfx.shuffle();
     $('#pk-round').textContent = '카드 배분';
-    var wait = $('#pk-actions');
-    wait.className = 'actionbar';
-    wait.innerHTML = '<div class="wait-note">카드를 배분합니다…</div>';
-    var intro = $('#pk-intro');
-    if (intro) intro.hidden = true;
-    await T.sleep(420);
-    if (G.dead) return;
+    var bar = $('#pk-actions');
+    bar.className = 'actionbar';
+    bar.innerHTML = '<div class="wait-note">카드를 배분합니다…</div>';
+    await T.sleep(360); if (!G || G.dead) return;
 
-    // 3장 배분: 히든 2장 + 오픈 1장
-    for (var round = 0; round < 3; round++) {
+    for (var r = 0; r < 3; r++) {
       for (var k = 0; k < G.players.length; k++) {
         G.players[k].cards.push(deck.pop());
         paintAll();
-        T.sfx.deal(round * 3 + k);
-        await T.sleep(110);
-        if (G.dead) return;
+        T.sfx.deal(r * 3 + k);
+        await T.sleep(90);
+        if (!G || G.dead) return;
       }
     }
+    await T.sleep(200); if (!G || G.dead) return;
 
-    var labels = ['3장 오픈', '4번째 카드', '5번째 카드', '6번째 카드', '7번째 카드'];
-    for (var r = 0; r < 5; r++) {
-      if (r > 0) {
-        $('#pk-round').textContent = labels[r];
+    /* 초이스 */
+    var choice = await askChoice();
+    if (!G || G.dead) return;
+    if (choice != null) {
+      G.players[0].cards.splice(choice, 1);
+      G.players[0].cards.push(deck.pop());
+      T.sfx.snap();
+      paintCards(true);
+      paintAll();
+      T.toast('카드 1장을 교체했습니다');
+      await T.sleep(330);
+      if (!G || G.dead) return;
+    }
+    /* AI 초이스 */
+    G.players.slice(1).forEach(function (p) {
+      var ev = C.evaluate(p.cards);
+      if (ev.cat === 0 && Math.random() < 0.45) {
+        var worst = 0, wr = 99;
+        p.cards.forEach(function (c, idx) { if (idx < 2 && c.r < wr) { wr = c.r; worst = idx; } });
+        p.cards.splice(worst, 1);
+        p.cards.push(deck.pop());
+      }
+    });
+    paintAll();
+
+    var labels = ['3장 베팅', '4번째 카드', '5번째 카드', '6번째 카드', '7번째 카드'];
+    for (var r2 = 0; r2 < 5; r2++) {
+      $('#pk-round').textContent = labels[r2];
+      if (r2 > 0) {
         for (var j = 0; j < G.players.length; j++) {
           var p = G.players[j];
           if (p.folded) continue;
           p.cards.push(deck.pop());
           paintAll();
           T.sfx.deal(j);
-          await T.sleep(180);
-          if (G.dead) return;
+          await T.sleep(150);
+          if (!G || G.dead) return;
         }
-      } else {
-        $('#pk-round').textContent = labels[0];
-        paintAll();
       }
-      await T.sleep(260);
-      if (G.dead) return;
-      var alive = G.players.filter(function (x) { return !x.folded; });
-      if (alive.length < 2) break;
+      await T.sleep(220); if (!G || G.dead) return;
+      if (G.players.filter(function (x) { return !x.folded; }).length < 2) break;
       await betRound(unit);
-      if (G.dead) return;
-      if (G.players[0].folded) break;
+      if (!G || G.dead) return;
       if (G.players.filter(function (x) { return !x.folded; }).length < 2) break;
     }
 
@@ -209,20 +208,47 @@
     if (amt <= 0) return 0;
     p.stack -= amt;
     p.roundBet += amt;
-    p.total += amt;
     G.pot += amt;
     return amt;
   }
 
-  function potShare() { return G.pot; }
+  /* 초이스 UI */
+  function askChoice() {
+    return new Promise(function (resolve) {
+      var bar = $('#pk-actions');
+      bar.innerHTML = '';
+      bar.className = 'actionbar';
+      bar.appendChild(T.el('div', 'wait-note on', '버릴 카드를 고르거나 그냥 진행하세요'));
+      var skip = T.mkBtn('그냥 진행', 'dark', function () { done(null); }, { sub: '교체 없이' });
+      skip.style.flex = '0 0 38%';
+      bar.appendChild(skip);
+      var doneFn = resolve;
+      var me = G.players[0];
+      var cards = $('[data-cards="0"]').children;
+      [0, 1].forEach(function (idx) {
+        if (cards[idx]) {
+          cards[idx].classList.add('kept');
+          cards[idx].style.cursor = 'pointer';
+          cards[idx].addEventListener('click', function () { done(idx); });
+        }
+      });
+      function done(v) {
+        if (G.choiceResolve === null) return;
+        G.choiceResolve = null;
+        bar.innerHTML = '';
+        resolve(v);
+      }
+      G.choiceResolve = done;
+      void doneFn;
+    });
+  }
 
-  /* ---------------------------------------------------------- 베팅 라운드 */
+  /* ══════════════════════ 베팅 ══════════════════════ */
   async function betRound(unit) {
     var actives = G.players.filter(function (p) { return !p.folded; });
     actives.forEach(function (p) { p.roundBet = 0; });
     var level = 0;
     var queue = actives.slice();
-    var actedOnce = {};
     var guard = 0;
 
     while (queue.length && guard++ < 40) {
@@ -231,15 +257,15 @@
       var toCall = level - p.roundBet;
       var canRaise = p.stack > toCall + unit;
       var act;
-
       markTurn(p.i);
       if (p.human) {
-        act = await askPlayer(toCall, unit, canRaise, level);
-        if (G.dead) return;
+        act = await askPlayer(toCall, unit, canRaise);
+        if (!G || G.dead) return;
       } else {
-        await T.sleep(420 + T.rand(320));
-        if (G.dead) return;
+        await T.sleep(380 + T.rand(300));
+        if (!G || G.dead) return;
         act = aiDecision(p, toCall, unit, canRaise);
+        showAct(p, act);
       }
       clearTurn();
 
@@ -247,64 +273,69 @@
         p.folded = true;
         paintAll();
         T.sfx.fold();
-        if (p.human) { var ab = $('#pk-actions'); ab.innerHTML = '<div class="wait-note">폴드했습니다</div>'; ab.className = 'actionbar'; }
-        await T.sleep(180);
-        if (G.dead) return;
+        if (p.human) {
+          var ab = $('#pk-actions');
+          ab.innerHTML = '<div class="wait-note">폴드했습니다</div>';
+          ab.className = 'actionbar';
+        }
+        await T.sleep(160);
+        if (!G || G.dead) return;
         continue;
       }
-      if (act.type === 'check') {
-        actedOnce[p.i] = true;
-        continue;
-      }
+      if (act.type === 'check') continue;
       if (act.type === 'call') {
         pay(p, toCall);
-        actedOnce[p.i] = true;
         T.sfx.chip();
         paintAll();
-        await T.sleep(180);
-        if (G.dead) return;
+        await T.sleep(150);
+        if (!G || G.dead) return;
         continue;
       }
       if (act.type === 'raise') {
-        var add = toCall + unit;
-        pay(p, add);
+        pay(p, toCall + (act.amount || unit));
         level = p.roundBet;
-        T.sfx.chip(2);
+        T.sfx.chip(3);
         paintAll();
-        await T.sleep(220);
-        if (G.dead) return;
-        // 다른 활성 플레이어에게 응답 기회
+        await T.sleep(200);
+        if (!G || G.dead) return;
         queue = G.players.filter(function (x) { return !x.folded && x.i !== p.i; });
         continue;
       }
     }
-
-    // 남은 플레이어 정리
     paintAll();
   }
 
-  function askPlayer(toCall, unit, canRaise, level) {
+  function showAct(p, act) {
+    var txt = act.type === 'fold' ? '폴드' : act.type === 'raise' ? (act.kind || '레이즈') : act.type === 'call' ? '콜' : '체크';
+    var el = T.el('div', 'roundtag', txt);
+    el.style.position = 'absolute'; el.style.zIndex = 8;
+    el.style.fontSize = '9px';
+    var seat = $('[data-seat="' + p.i + '"]');
+    if (seat) {
+      seat.appendChild(el);
+      el.style.left = '50%'; el.style.top = 'calc(100% + 2px)'; el.style.transform = 'translateX(-50%)';
+      setTimeout(function () { el.remove(); }, 950);
+    }
+  }
+
+  function askPlayer(toCall, unit, canRaise) {
     return new Promise(function (resolve) {
       var bar = $('#pk-actions');
       bar.innerHTML = '';
       bar.className = 'actionbar';
       var done = false;
-      function answer(a) {
-        if (done) return;
-        done = true;
-        G.resolvePlayer = null;
-        resolve(a);
-      }
+      function answer(a) { if (done) return; done = true; G.resolvePlayer = null; resolve(a); }
       G.resolvePlayer = answer;
-
       if (toCall <= 0) {
-        bar.appendChild(T.mkBtn('체크', 'dark', function () { answer({ type: 'check' }); }, { sub: '베팅 없이 넘기기' }));
-        if (canRaise) bar.appendChild(T.mkBtn('베팅', 'gold', function () { answer({ type: 'raise' }); }, { sub: '+' + T.fmt(unit) + 'P' }));
+        bar.appendChild(T.mkBtn('체크', 'dark', function () { answer({ type: 'check' }); }, { sub: '베팅 없이' }));
       } else {
         bar.appendChild(T.mkBtn('콜', 'primary', function () { answer({ type: 'call' }); }, { sub: T.fmt(toCall) + 'P' }));
-        if (canRaise) bar.appendChild(T.mkBtn('레이즈', 'gold', function () { answer({ type: 'raise' }); }, { sub: '+' + T.fmt(unit) + 'P' }));
       }
-      bar.appendChild(T.mkBtn('폴드', 'danger', function () { answer({ type: 'fold' }); }));
+      if (canRaise) {
+        bar.appendChild(T.mkBtn('하프', 'gold', function () { answer({ type: 'raise', amount: unit, kind: '하프' }); }, { sub: '+' + T.fmt(unit) + 'P' }));
+        bar.appendChild(T.mkBtn('따당', 'dark', function () { answer({ type: 'raise', amount: unit * 2, kind: '따당' }); }, { sub: '+' + T.fmt(unit * 2) + 'P' }));
+      }
+      bar.appendChild(T.mkBtn('폴드', 'red', function () { answer({ type: 'fold' }); }, { sub: '포기' }));
     });
   }
 
@@ -327,42 +358,48 @@
   function aiDecision(p, toCall, unit, canRaise) {
     var s = strength(p);
     if (toCall <= 0) {
-      if (s > 0.62 && canRaise) return { type: 'raise' };
+      if (s > 0.62 && canRaise && Math.random() < 0.55) return { type: 'raise', amount: unit, kind: '하프' };
       return { type: 'check' };
     }
-    // 작은 베팅에는 비교적 잘 따라가는 편 (쇼다운까지 보는 재미)
     var cheap = toCall <= unit * 1.2;
     if (s < 0.16 && Math.random() < 0.5) return { type: 'fold' };
     if (!cheap && s < 0.4 && toCall > p.stack * 0.45) return { type: 'fold' };
-    if (s > 0.86 && canRaise && Math.random() < 0.45) return { type: 'raise' };
+    if (s > 0.86 && canRaise && Math.random() < 0.4) return { type: 'raise', amount: unit * 2, kind: '따당' };
     return { type: 'call' };
   }
 
   function markTurn(i) {
-    T.$$('.seat', G.root).forEach(function (s) { s.classList.remove('turn'); });
-    var seat = i === 0 ? $('.me-seat') : $('[data-seat="' + i + '"]');
+    T.$$('.pk-seat', G.root).forEach(function (s) { s.classList.remove('turn'); });
+    if (i === 0) { var me = $('.pk-me .seatchip'); if (me) me.style.boxShadow = 'inset 0 0 0 1.5px rgba(255,220,120,.8),0 0 18px rgba(255,200,80,.4)'; return; }
+    var seat = $('[data-seat="' + i + '"]');
     if (seat) seat.classList.add('turn');
   }
   function clearTurn() {
-    T.$$('.seat', G.root).forEach(function (s) { s.classList.remove('turn'); });
+    T.$$('.pk-seat', G.root).forEach(function (s) { s.classList.remove('turn'); });
+    var me = $('.pk-me .seatchip'); if (me) me.style.boxShadow = '';
   }
 
-  /* ---------------------------------------------------------- 그리기 */
+  /* ══════════════════════ 그리기 ══════════════════════ */
   function paintAll() {
     paintCards();
     paintChips();
     $('#pk-pot').textContent = T.fmt(G.pot);
     G.players.forEach(function (p) {
-      var seat = p.i === 0 ? $('.me-seat') : $('[data-seat="' + p.i + '"]');
-      if (seat) seat.classList.toggle('fold', p.folded);
+      if (!p.i) return;
+      var seat = $('[data-seat="' + p.i + '"]');
+      if (seat) {
+        seat.classList.toggle('fold', p.folded);
+        var bt = $('[data-bet="' + p.i + '"]');
+        if (bt) { bt.hidden = !p.roundBet; bt.textContent = T.fmt(p.roundBet) + 'P'; }
+      }
     });
     var me = G.players[0];
     if (me && me.cards.length >= 2) {
       var ev = C.evaluate(me.cards);
-      $('#pk-hand').textContent = me.folded ? '폴드' : (me.cards.length >= 5 ? ev.name : bestName(me.cards));
+      var hn = $('#pk-hand');
+      hn.textContent = me.folded ? '폴드' : (me.cards.length >= 5 ? ev.name : bestName(me.cards));
+      hn.className = 'handname' + (me.folded ? ' dim' : '');
     }
-    var st = $('[data-stack="0"]');
-    if (st && me) st.textContent = '스택 ' + T.fmt(me.stack) + ' P';
   }
 
   function bestName(cards) {
@@ -378,7 +415,7 @@
   function paintChips() {
     G.players.forEach(function (p) {
       var ch = $('[data-chips="' + p.i + '"]');
-      if (ch) ch.textContent = T.fmt(p.stack) + 'P';
+      if (ch) ch.textContent = T.fmt(p.stack);
     });
   }
 
@@ -387,20 +424,18 @@
       var box = $('[data-cards="' + p.i + '"]');
       if (!box) return;
       if (force) box.innerHTML = '';
-      var want = p.cards.length;
-      var showing = box.children.length;
-      if (showing > want) box.innerHTML = '';
-      for (var i = box.children.length; i < want; i++) {
-        var down = (i < 2) && !p.revealed && !p.human;
-        var card = p.human ? p.cards[i] : (down ? null : p.cards[i]);
-        var node = T.playingCard(card, { down: down, cls: p.i === 0 ? 'md' : 'xs' });
-        node.classList.add('deal-in');
+      if (box.children.length > p.cards.length) box.innerHTML = '';
+      for (var i = box.children.length; i < p.cards.length; i++) {
+        var down = !p.human && i < 2 && !p.revealed;
+        var card = down ? null : p.cards[i];
+        var node = T.playingCard(card, { down: down });
         box.appendChild(node);
       }
+      if (p.hiddenSixth != null) { /* reserved */ }
     });
   }
 
-  /* ---------------------------------------------------------- 결과 */
+  /* ══════════════════════ 결과 ══════════════════════ */
   async function showdown() {
     var alive = G.players.filter(function (p) { return !p.folded; });
     var me = G.players[0];
@@ -410,48 +445,33 @@
     G.players.forEach(function (p) { p.revealed = true; });
     $('#pk-round').textContent = '쇼다운';
     paintCards(true);
-    await T.sleep(500);
-    if (G.dead) return;
+    T.$$('.pk-seat .mini .pc.back', G.root).forEach(function (n) { });
+    await T.sleep(560);
+    if (!G || G.dead) return;
 
     alive.forEach(function (p) { p.eval = C.evaluate(p.cards); });
 
-    if (alive.length === 1) {
-      var winner = alive[0];
-      finish(winner, null);
-      return;
-    }
+    if (alive.length === 1) return finish(alive[0], null);
 
-    // 족보 비교
     alive.sort(function (a, b) { return b.eval.score - a.eval.score; });
     var top = alive[0];
     var tie = alive.filter(function (p) { return p.eval.score === top.eval.score; });
+    if (tie.length === 1) return finish(top, top.eval);
+
     var share = Math.floor(G.pot / tie.length);
     tie.forEach(function (p) { p.win = true; });
-
-    if (tie.length === 1) {
-      finish(top, top.eval);
-    } else {
-      // 무승부(스플릿)
-      var humanIn = tie.some(function (p) { return p.human; });
-      var creditBack = humanIn ? (share + (me.stack || 0)) : (me.stack || 0);
-      if (creditBack) T.credit(creditBack);
-      T.record({
-        game: game.id, gameName: game.name, ico: '♠',
-        bet: G.stake, payout: creditBack,
-        detail: '스플릿 팟 · ' + (humanIn ? top.eval.name : 'AI 승리')
-      });
-      G.busy = false; G.ctx.setBusy(false);
-      T.sheet({
-        icon: '🤝', kicker: 'SPLIT', title: '무승부 (스플릿)',
-        amount: (creditBack - G.stake > 0 ? '+' : '') + T.fmt(creditBack - G.stake) + ' P',
-        tone: 'push',
-        desc: '두 명이 같은 <b>' + top.eval.name + '</b>으로 팟을 나눴습니다.',
-        actions: [
-          { label: '한 판 더', cls: 'primary', onClick: startHand },
-          { label: '나가기', cls: 'ghost', onClick: function () { idle(); } }
-        ]
-      });
-    }
+    var humanIn = tie.some(function (p) { return p.human; });
+    var payout = (me.stack || 0) + (humanIn ? share : 0);
+    if (payout) T.credit(payout);
+    G.busy = false; G.ctx.setBusy(false);
+    T.record({ game: game.id, gameName: '세븐포커', ico: '♠', bet: G.stake, payout: payout, detail: '스플릿 팟 · ' + top.eval.name });
+    T.result({
+      icon: '🤝', kicker: 'SPLIT', title: '무승부 (스플릿)',
+      net: payout - G.stake,
+      desc: '두 명 이상이 <b>' + top.eval.name + '</b>으로 팟을 나눴습니다.',
+      replay: startHand,
+      leave: idle
+    });
   }
 
   function finish(winner, ev) {
@@ -459,36 +479,41 @@
     var iWon = winner.human;
     var payout = (me.stack || 0) + (iWon ? G.pot : 0);
     if (payout) T.credit(payout);
-    G.busy = false;
-    G.ctx.setBusy(false);
-    var bar0 = $('#pk-actions');
-    bar0.innerHTML = '';
-    bar0.className = 'actionbar';
+    G.busy = false; G.ctx.setBusy(false);
+    var bar = $('#pk-actions');
+    bar.innerHTML = '<div class="wait-note">' + (iWon ? '팟을 가져왔습니다' : '아쉽습니다') + '</div>';
+    bar.className = 'actionbar';
 
-    var seat = winner.i === 0 ? $('.me-seat') : $('[data-seat="' + winner.i + '"]');
-    if (seat) seat.classList.add('win');
+    if (winner.i !== 0) {
+      var seat = $('[data-seat="' + winner.i + '"]');
+      if (seat) seat.classList.add('win');
+    } else {
+      var ms = $('.pk-me .seatchip');
+      if (ms) ms.style.boxShadow = 'inset 0 0 0 1.5px rgba(120,240,190,.9),0 0 18px rgba(80,240,180,.45)';
+    }
     paintAll();
+    if (iWon) { T.fx.text('WIN!', 'gold'); T.fx.spark(window.innerWidth / 2, window.innerHeight * 0.45, 16); }
 
-    var detail;
-    if (iWon) detail = '내 패: ' + (ev ? ev.name : '상대 전원 폴드');
-    else if (winner.folded) detail = '폴드';
-    else if (ev) detail = winner.name + ' 승 · ' + ev.name;
-    else detail = winner.name + ' 승';
+    var detail = iWon
+      ? '내 패: ' + (ev ? ev.name : '상대 전원 폴드')
+      : (ev ? winner.name + ' 승 · ' + ev.name : winner.name + ' 승');
 
-    T.record({
-      game: game.id, gameName: game.name, ico: '♠',
-      bet: G.stake, payout: payout,
-      detail: detail
-    });
+    T.record({ game: game.id, gameName: '세븐포커', ico: '♠', bet: G.stake, payout: payout, detail: detail });
+
+    var receipt =
+      '<div class="receipt">' +
+        '<div class="rhead">정산 내역서 · ' + G.room.name + '</div>' +
+        '<div class="rrow"><b>팟</b><span>' + T.fmt(G.pot) + ' P</span></div>' +
+        '<div class="rrow"><b>내 패</b><span>' + (ev && iWon ? ev.name : '-' ) + '</span></div>' +
+        '<div class="rrow"><b>남은 칩 환급</b><span>' + T.fmt(me.stack) + ' P</span></div>' +
+      '</div>';
 
     T.result({
       net: payout - G.stake,
+      icon: iWon ? '♠' : '💧',
       title: iWon ? '팟을 가져왔습니다!' : '아쉽습니다',
-      desc: iWon
-        ? (ev ? '내 최고 패 <b>' + ev.name + '</b> · 팟 ' + T.fmt(G.pot) + 'P + 남은 칩 ' + T.fmt(me.stack) + 'P'
-              : '상대가 모두 폴드했습니다 · 팟 ' + T.fmt(G.pot) + 'P')
-        : (ev ? winner.name + '의 <b>' + ev.name + '</b>에 밀렸습니다. 남은 칩 ' + T.fmt(me.stack) + 'P은 돌려받습니다.'
-              : winner.name + '이 팟을 가져갔습니다. 남은 칩 ' + T.fmt(me.stack) + 'P은 돌려받습니다.'),
+      desc: detail,
+      body: receipt,
       replay: startHand,
       leave: idle
     });

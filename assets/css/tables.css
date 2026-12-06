@@ -1,0 +1,292 @@
+/* ============================================================
+   TT GAMES · tables.css — 게임별 테이블 레이아웃
+   신맞고 · 섯다 · 세븐포커 · 로우바둑이 · 블랙잭 · 원카드
+   ============================================================ */
+
+/* ══════════════════════ 공통 ══════════════════════ */
+.roundtag{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;
+  font-size:10px;font-weight:900;letter-spacing:-.01em;color:#e9f7ff;
+  background:rgba(2,14,22,.62);box-shadow:inset 0 0 0 1px rgba(180,220,250,.22),0 3px 10px rgba(0,0,0,.4);
+  backdrop-filter:blur(2px);
+}
+.roundtag.gold{color:#3a2100;background:linear-gradient(180deg,#ffe9a0,#f3b62c);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pot{
+  display:flex;align-items:baseline;gap:3px;padding:4px 12px;border-radius:22px;
+  background:linear-gradient(180deg,rgba(3,20,30,.82),rgba(2,10,18,.92));
+  box-shadow:inset 0 0 0 1px rgba(255,206,92,.34),0 4px 12px rgba(0,0,0,.5);
+}
+.pot span{font-size:8px;font-weight:900;letter-spacing:.14em;color:#ffcf6a}
+.pot b{font-size:17px;font-weight:900;color:#ffe9b0;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pot i{font-size:9px;font-weight:900;color:#c9a458}
+.potchips{position:absolute;left:50%;transform:translateX(-50%);display:flex;pointer-events:none}
+.potchips i{width:16px;height:16px;border-radius:50%;margin-left:-5px;
+  background:radial-gradient(circle at 35% 30%,#fff2c4,#ffcb46 46%,#d78f0c);
+  box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.35)}
+.potchips i:nth-child(2){background:radial-gradient(circle at 35% 30%,#d8f4ff,#54b6e8 46%,#1c6c9c)}
+.potchips i:nth-child(3){background:radial-gradient(circle at 35% 30%,#ffd8dd,#ee5a6e 46%,#a81d31)}
+
+.handname{
+  padding:2px 8px;border-radius:8px;font-size:10px;font-weight:900;letter-spacing:-.02em;color:#04231a;
+  background:linear-gradient(180deg,#9ff5d2,#2ecb92);box-shadow:0 2px 0 #0b7a55,inset 0 1px 0 rgba(255,255,255,.5);
+  white-space:nowrap;
+}
+.handname.dim{color:#cfe6f7;background:linear-gradient(180deg,#2b5068,#153547);box-shadow:0 2px 0 #071b27,inset 0 1px 0 rgba(255,255,255,.2)}
+.mini-backs{display:flex}
+.mini-backs .hw{width:22px;margin-left:-11px;border-radius:2.5px}
+.mini-backs .hw:first-child{margin-left:0}
+.mini-backs .pc{--w:22px;margin-left:-11px}
+.mini-backs .pc:first-child{margin-left:0}
+
+/* 테이블 안내 패널 (입장 전) */
+.intro-panel{
+  position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:4;width:min(88%,320px);
+  padding:14px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(7,30,44,.92),rgba(3,16,26,.95));
+  box-shadow:inset 0 0 0 1px rgba(255,206,92,.26),0 18px 40px rgba(0,0,0,.6);
+  backdrop-filter:blur(3px);
+}
+.intro-panel h4{margin:0 0 8px;font-size:14px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;gap:6px}
+.intro-panel h4 span{font-size:9px;font-weight:900;letter-spacing:.12em;color:#ffcf6a}
+.intro-row{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px dashed rgba(170,210,240,.12)}
+.intro-row:first-of-type{border-top:0}
+.intro-row b{flex:none;width:44px;font-size:10px;font-weight:900;color:#ffd77a}
+.intro-row span{font-size:10px;line-height:1.55;color:#b9d3e4}
+
+/* ══════════════════════ 신맞고 ══════════════════════ */
+.tbl.matgo{background:transparent}
+.mg-top{position:relative;z-index:4;display:flex;align-items:flex-start;gap:6px;padding:7px 9px 0}
+.mg-top .seatchip{flex:0 1 auto;max-width:56%}
+.mg-top .caps{margin-left:auto}
+.mg-stage{position:relative;z-index:2;flex:1;min-height:0}
+.mg-floor{
+  position:absolute;left:8px;right:92px;top:58px;bottom:52px;
+  display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:6px 5px;
+}
+.mg-floor .hw{width:48px;box-shadow:0 5px 11px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.4)}
+.mg-stage::before{
+  content:"花";position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);
+  font-size:210px;font-weight:900;line-height:1;color:rgba(255,255,255,.045);
+  font-family:"Noto Serif KR","Nanum Myeongjo",serif;pointer-events:none;z-index:0;
+}
+.mg-floor .hw.same{box-shadow:0 0 0 2px rgba(255,214,120,.85),0 4px 14px rgba(255,190,60,.45)}
+.mg-floor .hw.hint{animation:hintPulse 1.4s infinite}
+@keyframes hintPulse{0%,100%{box-shadow:0 4px 9px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 2px rgba(255,230,150,.75),0 4px 16px rgba(255,200,80,.6)}}
+
+.mg-deck{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:40px;height:60px;z-index:3}
+.mg-deck i{position:absolute;inset:0;border-radius:4px;background:linear-gradient(160deg,#1c4a86,#0e2a52 60%,#091d3c);
+  box-shadow:0 3px 8px rgba(0,0,0,.5),0 0 0 1px rgba(255,226,160,.35)}
+.mg-deck i.b1{transform:translate(-4px,-4px) rotate(-8deg)}
+.mg-deck i.b2{transform:translate(-2px,-2px) rotate(-4deg)}
+.mg-deck b{position:absolute;right:-7px;bottom:-5px;min-width:20px;height:18px;padding:0 4px;border-radius:9px;
+  display:grid;place-items:center;font-size:10px;font-weight:900;color:#ffe9b0;
+  background:rgba(2,14,22,.92);box-shadow:inset 0 0 0 1px rgba(255,206,92,.4)}
+.mg-deck span{display:none}
+
+.mg-aihand{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:2;display:flex;opacity:.95}
+.mg-aihand::after{content:"상대 패";position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:7px;font-weight:800;color:rgba(255,255,255,.45);white-space:nowrap;margin-top:2px}
+.mg-aihand .hw{width:22px;margin-left:-10px;transform:rotate(-4deg)}
+.mg-aihand .hw:first-child{margin-left:0}
+
+.mg-badges{position:absolute;left:8px;top:6px;z-index:3;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.badge-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:8px;font-size:8.5px;font-weight:900;
+  color:#3a1000;background:linear-gradient(180deg,#ffd39a,#ff9f43);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.badge-chip.red{color:#fff;background:linear-gradient(180deg,#ff8a8a,#e0344a)}
+.badge-chip.gold{color:#3a2100;background:linear-gradient(180deg,#ffe9a0,#f3b62c)}
+.badge-chip.dark{color:#dff2ff;background:linear-gradient(180deg,#2c5068,#153243)}
+
+.mg-mybar{position:absolute;left:8px;right:8px;bottom:2px;z-index:4;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.mg-mybar .seatchip{padding:3px 7px 3px 3px;background:linear-gradient(180deg,rgba(3,26,20,.78),rgba(2,14,10,.86))}
+.mg-mybar .avatar{width:28px;height:28px}
+.mg-mybar .seat-id b{font-size:10px}
+.mg-mybar .seat-id small{font-size:7px;color:#8fd8b8}
+.mg-mybar .scoreball b{font-size:12px}
+.mg-bottom{position:relative;z-index:4;display:flex;align-items:center;gap:6px;padding:2px 10px 0}
+.mg-bottom .caps{flex:1}
+.mg-bottom .scoreball{flex:none}
+.scoreball.me{background:linear-gradient(180deg,#1d5f43,#0b3a28);box-shadow:inset 0 0 0 1px rgba(120,240,190,.35)}
+.scoreball.me b{color:#a6f7d4}
+
+.mg-handwrap{position:relative;z-index:5;padding:4px 6px 2px;height:122px;display:flex;flex-direction:column;justify-content:flex-end}
+.mg-hand{position:relative;display:flex;justify-content:center;align-items:flex-end;height:96px;padding-bottom:4px}
+.mg-hand .hw{
+  width:44px;margin-left:-20px;transform-origin:50% 118%;
+  box-shadow:0 4px 10px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.5);
+  transition:transform .16s cubic-bezier(.2,.9,.3,1),box-shadow .16s;
+}
+.mg-hand .hw:first-child{margin-left:0}
+.mg-hand .hw.can{box-shadow:0 4px 10px rgba(0,0,0,.55),0 0 0 1.5px rgba(255,214,120,.55)}
+.mg-hand .hw.picked{transform:translateY(-16px) scale(1.08);box-shadow:0 14px 22px rgba(0,0,0,.6),0 0 0 2px rgba(255,214,120,.85)}
+.mg-hand .hw.locked{filter:brightness(.72)}
+.mg-caption{height:15px;text-align:center;font-size:10px;font-weight:800;color:#bfe0ef;letter-spacing:-.01em}
+.mg-caption.warn{color:#ffb3be}
+.mg-ribbon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);z-index:5;pointer-events:none;
+  font-size:30px;font-weight:900;letter-spacing:-.06em;color:#fff;white-space:nowrap;
+  text-shadow:0 0 14px rgba(255,200,80,.95),0 4px 16px rgba(0,0,0,.9);animation:fxTxt 1.15s cubic-bezier(.2,.9,.3,1) forwards}
+
+/* 고/스톱 모달의 계산 박스는 공통 .gs-* 사용 */
+
+/* ══════════════════════ 섯다 ══════════════════════ */
+.tbl.seotda{background:transparent}
+.sd-stage{position:relative;z-index:2;flex:1;min-height:0}
+.sd-stage::before{content:"花";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:210px;font-weight:900;line-height:1;color:rgba(255,255,255,.04);font-family:"Noto Serif KR",serif;pointer-events:none;z-index:0}
+.sd-topbar{position:absolute;left:10px;right:10px;top:8px;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.sd-topbar .rulebtn{position:static}
+.sd-aihand{position:absolute;left:50%;top:72px;transform:translateX(-50%);display:flex;gap:8px;align-items:flex-end;z-index:3}
+.sd-aihand .hw{width:54px;box-shadow:0 6px 14px rgba(0,0,0,.55)}
+.sd-center{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;z-index:4}
+.sd-myzone{position:absolute;left:0;right:0;bottom:6px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:4}
+.sd-myzone .seatchip{position:absolute;left:10px;bottom:4px;padding:3px 7px 3px 3px}
+.sd-myzone .seatchip .avatar{width:28px;height:28px}
+.sd-myhand{display:flex;gap:8px;align-items:flex-end}
+.sd-myhand .hw{width:62px;cursor:pointer;transition:transform .16s;box-shadow:0 8px 18px rgba(0,0,0,.55)}
+.sd-myhand .hw:active{transform:translateY(-6px)}
+.sd-myhand .hw.peeking{transform:translateY(-8px) rotate(-2deg)}
+.sd-rank{min-height:22px;text-align:center;margin-bottom:10px}
+.sd-rank .handname{font-size:11px;padding:3px 10px}
+.sd-rank small{display:block;font-size:8.5px;color:#bfe0ef;margin-top:3px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.sd-msg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;pointer-events:none}
+.sd-betchip{display:flex;align-items:center;gap:4px;font-size:9px;font-weight:900;color:#ffe9b0;
+  padding:2px 7px;border-radius:8px;background:rgba(2,14,22,.7);box-shadow:inset 0 0 0 1px rgba(255,206,92,.3)}
+.sd-tabletag{display:none}
+
+/* 족보표 버튼 · 모달 */
+.rulebtn{position:static;display:flex;align-items:center;gap:3px;flex:none;
+  padding:5px 9px;border-radius:9px;font-size:9.5px;font-weight:900;color:#dcefff;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
+  box-shadow:inset 0 0 0 1px rgba(180,220,250,.24),0 2px 6px rgba(0,0,0,.35)}
+.rulebtn:active{transform:scale(.95)}
+.rank-modal{position:absolute;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;padding:14px;
+  background:rgba(1,7,11,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;transition:opacity .2s}
+.rank-modal.open{opacity:1}
+.rank-card{width:100%;max-width:340px;max-height:86%;overflow-y:auto;scrollbar-width:none;border-radius:18px;padding:14px;
+  background:linear-gradient(180deg,#153346,#091d2a 60%,#061520);border:1px solid rgba(255,206,92,.3);
+  box-shadow:0 20px 50px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14)}
+.rank-card::-webkit-scrollbar{display:none}
+.rank-card h3{margin:0 0 4px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:6px}
+.rank-card p{margin:0 0 9px;font-size:9.5px;color:#9fc0d4;line-height:1.6}
+.rank-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}
+.rank-row{display:flex;align-items:baseline;gap:5px;padding:2.5px 0;border-top:1px dashed rgba(170,210,240,.1);font-size:9.5px}
+.rank-row:nth-child(-n+2){border-top:0}
+.rank-row b{flex:none;width:14px;font-size:8px;font-weight:900;color:#ffcf6a}
+.rank-row span{font-weight:800;color:#e3f2fb}
+.rank-row small{margin-left:auto;color:#7f9cb2;font-size:8px}
+
+/* ══════════════════════ 세븐포커 ══════════════════════ */
+.tbl.poker{background:transparent}
+.pk-table{
+  position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+  width:min(96%,372px);height:80%;border-radius:48%/44%;
+  background:
+    radial-gradient(80% 70% at 50% 34%,rgba(60,220,160,.22),transparent 70%),
+    radial-gradient(120% 120% at 50% 50%,#0f7a55,#07432f 70%,#063022);
+  box-shadow:inset 0 0 0 9px #6d3f1c,inset 0 0 0 12px rgba(0,0,0,.5),0 22px 44px rgba(0,0,0,.6),
+    inset 0 0 40px rgba(0,0,0,.45);
+  z-index:1;
+}
+.pk-table::after{content:"♠";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:150px;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+.pk-table::before{content:"";position:absolute;inset:16px;border-radius:50%/46%;border:1px dashed rgba(255,235,180,.16)}
+
+.pk-seats{position:static;z-index:3;flex:1;display:flex;justify-content:space-between;align-items:flex-start;gap:4px;padding:6px 6px 0;min-height:0}
+.pk-seat{position:relative;width:auto;flex:0 1 auto;min-width:0}
+.pk-seat.p1,.pk-seat.p2,.pk-seat.p3{left:auto;right:auto;top:auto;transform:none}
+.pk-seat .seatchip{padding:3px 6px 3px 3px;max-width:none}
+.pk-seat .seatchip .seat-id{overflow:hidden}
+.pk-seat .avatar{width:26px;height:26px}
+.pk-seat .seat-id b{font-size:9.5px;max-width:52px}
+.pk-seat .seat-id small{font-size:7px}
+.pk-seat .mini{display:flex;margin-top:3px;padding-left:2px}
+.pk-seat .mini .pc{--w:17px;margin-left:-7px;transition:transform .2s}
+.pk-seat .mini .pc:first-child{margin-left:0}
+.pk-seat.fold{opacity:.45;filter:grayscale(.7)}
+.pk-seat.turn .seatchip{box-shadow:inset 0 0 0 1.5px rgba(255,220,120,.8),0 0 18px rgba(255,200,80,.4)}
+.pk-seat.win .seatchip{box-shadow:inset 0 0 0 1.5px rgba(120,240,190,.9),0 0 18px rgba(80,240,180,.45)}
+.pk-bet{display:none}
+.pk-center{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pk-me{position:relative;z-index:4;padding:0 10px 4px}
+.pk-me .rowtop{display:flex;align-items:center;gap:8px;padding:0 2px 4px}
+.pk-me .mycards{display:flex;justify-content:center;align-items:flex-end;min-height:74px}
+.pk-me .mycards .pc{--w:40px;margin-left:-14px;transition:transform .18s}
+.pk-me .mycards .pc:first-child{margin-left:0}
+.pk-me .mycards .pc.kept{transform:translateY(-7px)}
+
+/* ══════════════════════ 로우바둑이 ══════════════════════ */
+.tbl.badugi{background:transparent}
+.bd-stage::before{content:"花";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+  font-size:200px;font-weight:900;line-height:1;color:rgba(255,255,255,.04);font-family:"Noto Serif KR",serif;pointer-events:none;z-index:0}
+.bd-aihand{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:flex;gap:6px;z-index:3}
+.bd-aihand .pc{--w:38px;box-shadow:0 6px 14px rgba(0,0,0,.55)}
+.bd-center{position:absolute;left:0;right:0;top:45%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;z-index:4}
+.bd-vs{font-size:9px;font-weight:900;letter-spacing:.16em;color:#cfe9f7;opacity:.72}
+.bd-myzone{position:absolute;left:0;right:0;bottom:4px;display:flex;flex-direction:column;align-items:center;gap:5px;z-index:4}
+.bd-myhead{width:100%;display:flex;justify-content:flex-start;padding:0 12px 2px}
+.bd-myhead .seatchip{padding:3px 7px 3px 3px}
+.bd-myhead .avatar{width:28px;height:28px}
+.bd-myhand{display:flex;gap:8px;align-items:flex-end}
+.bd-myhand .pc{--w:54px;cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.bd-myhand .pc.sel{transform:translateY(-12px);box-shadow:0 14px 22px rgba(0,0,0,.6),0 0 0 2px rgba(255,214,120,.9)}
+.bd-myhand .pc.discard{opacity:.35;filter:grayscale(.6)}
+.bd-info{display:flex;align-items:center;gap:6px;justify-content:center;min-height:20px;margin-bottom:12px}
+.bd-info .handname{font-size:11px}
+.bd-info small{font-size:9px;color:#bfe0ef;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.bd-street{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:9px;font-size:9.5px;font-weight:900;
+  color:#dff2ff;background:rgba(2,14,22,.72);box-shadow:inset 0 0 0 1px rgba(180,220,250,.24)}
+.bd-street b{color:#ffcf6a}
+
+/* ══════════════════════ 블랙잭 ══════════════════════ */
+.tbl.bj{background:transparent}
+.bj-table{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(96%,380px);height:88%;border-radius:46%/42%;
+  background:radial-gradient(80% 70% at 50% 40%,rgba(60,220,160,.2),transparent 70%),radial-gradient(120% 120% at 50% 50%,#0f7a55,#07432f 70%,#063022);
+  box-shadow:inset 0 0 0 9px #6d3f1c,inset 0 0 0 12px rgba(0,0,0,.5),0 22px 44px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.45);
+  z-index:1}
+.bj-arc{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:64%;height:24%;border-radius:50%;
+  border:1px dashed rgba(255,240,190,.18);z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+.bj-arc span{font-size:8px;font-weight:900;letter-spacing:.18em;color:rgba(255,240,190,.5)}
+.bj-arc b{font-size:30px;font-weight:900;letter-spacing:-.06em;color:rgba(255,240,190,.14);line-height:1}
+.bj-dealer{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:44px}
+.bj-player{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:auto;padding-bottom:22px}
+.bj-cards{display:flex;align-items:flex-end;min-height:66px}
+.bj-cards .pc{--w:46px;margin-left:-15px;transition:transform .2s;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.bj-cards .pc:first-child{margin-left:0}
+.bj-total{
+  min-width:38px;padding:2px 8px;border-radius:9px;text-align:center;font-size:12px;font-weight:900;color:#04231a;
+  background:linear-gradient(180deg,#9ff5d2,#2ecb92);box-shadow:0 2px 0 #0b7a55
+}
+.bj-total.dim{color:#dcefff;background:linear-gradient(180deg,#2b5068,#153547);box-shadow:0 2px 0 #071b27}
+.bj-total.bust{color:#fff;background:linear-gradient(180deg,#ff8a8a,#e0344a);box-shadow:0 2px 0 #8f1020}
+.bj-bet{position:absolute;right:10px;bottom:16px;z-index:5;font-size:9.5px;font-weight:900;color:#ffe3a0;
+  padding:3px 9px;border-radius:9px;background:rgba(2,14,22,.75);box-shadow:inset 0 0 0 1px rgba(255,206,92,.34)}
+.bj-player .seatchip{flex:none}
+.bj-player .seat-id small{white-space:nowrap}
+
+/* ══════════════════════ 원카드 ══════════════════════ */
+.tbl.onecard{background:transparent}
+.oc-stage{position:relative;z-index:3;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:16px}
+.oc-stage::before{content:"1";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:240px;font-weight:900;line-height:1;color:rgba(255,255,255,.04);pointer-events:none;z-index:0}
+.oc-pile{position:relative;width:66px;height:92px;flex:none}
+.oc-pile .pc{--w:64px;position:absolute;left:0;top:0}
+.oc-pile.draw .pc:nth-child(2){transform:translate(-3px,-3px) rotate(-4deg)}
+.oc-pile.draw .pc:nth-child(3){transform:translate(-6px,-6px) rotate(-8deg)}
+.oc-pile b{position:absolute;right:-8px;bottom:-6px;min-width:22px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;
+  font-size:11px;font-weight:900;color:#ffe9b0;background:rgba(2,14,22,.92);box-shadow:inset 0 0 0 1px rgba(255,206,92,.4)}
+.oc-arrow{font-size:16px;color:rgba(255,255,255,.5)}
+.oc-handwrap{padding:0 8px 3px;height:104px;display:flex;flex-direction:column;justify-content:flex-end}
+.oc-hand{display:flex;justify-content:center;align-items:flex-end;height:86px}
+.oc-hand .pc{--w:44px;margin-left:-18px;transition:transform .16s}
+.oc-hand .pc:first-child{margin-left:0}
+.oc-hand .pc.playable{box-shadow:0 0 0 2px rgba(255,214,120,.8),0 8px 16px rgba(255,190,60,.35)}
+.oc-hand .pc.playable:active{transform:translateY(-8px)}
+.oc-hand .pc.locked{filter:brightness(.7)}
+.oc-status{display:flex;align-items:center;justify-content:center;gap:6px;height:22px;position:relative;z-index:6;flex:none;margin-bottom:2px}
+.oc-color{font-size:10.5px;font-weight:900;color:#ffe3a0;padding:2px 9px;border-radius:8px;background:rgba(2,14,22,.72);box-shadow:inset 0 0 0 1px rgba(255,206,92,.3)}
+.oc-msg{font-size:10px;color:#dff2ff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.oc-airow{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px}
+.oc-aihand{display:flex}
+.oc-aihand .pc{--w:24px;margin-left:-12px}
+.oc-aihand .pc:first-child{margin-left:0}
+.oc-more{font-size:9px;font-weight:900;color:#ffe3a0;margin-left:3px}
+.oc-declare{font-size:10px;font-weight:900;color:#04231a;background:linear-gradient(180deg,#ffe9a0,#f3b62c);padding:2px 8px;border-radius:8px;box-shadow:0 2px 0 #90540a}
+.oc-declare.hidden{display:none}

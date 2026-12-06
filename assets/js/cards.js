@@ -141,6 +141,53 @@
     return aces > 0; // 소프트 여부 (A를 11로 계산 중)
   }
 
+  /* ---------------------------------------------------------- 로우바둑이 */
+  /* 4장 중 무늬·숫자가 모두 다른 카드만 사용. 장수가 많을수록, 탑이 낮을수록 강함 */
+  function badugi(cards) {
+    var n = cards.length;
+    var best = null;
+    for (var size = Math.min(4, n); size >= 1; size--) {
+      var combos = kCombo(n, size);
+      for (var ci = 0; ci < combos.length; ci++) {
+        var hand = combos[ci].map(function (i) { return cards[i]; });
+        var suits = {}, ranks = {}, ok = true;
+        for (var h = 0; h < hand.length; h++) {
+          var s = hand[h].s, r = hand[h].r === 14 ? 1 : hand[h].r;
+          if (suits[s] || ranks[r]) { ok = false; break; }
+          suits[s] = 1; ranks[r] = 1;
+        }
+        if (!ok) continue;
+        var sorted = hand.slice().sort(function (a, b) {
+          return (b.r === 14 ? 1 : b.r) - (a.r === 14 ? 1 : a.r);
+        });
+        var key = [size].concat(sorted.map(function (c) { return c.r === 14 ? 1 : c.r; }));
+        if (!best || betterBadugi(key, best.key)) best = { hand: sorted, key: key, size: size };
+      }
+      if (best) break;
+    }
+    if (!best) best = { hand: [], key: [0], size: 0 };
+    var ranks2 = best.hand.map(function (c) { return c.rank; });
+    var nm;
+    if (best.size === 4) nm = (ranks2.join('-') === 'A-2-3-4') ? '골프' : '메이드';
+    else if (best.size === 3) nm = '베이스';
+    else if (best.size === 2) nm = '투베이스';
+    else nm = '쓰리베이스';
+    var top = best.size ? ranks2[0] : '-';
+    return {
+      size: best.size, hand: best.hand, key: best.key, name: nm, top: top,
+      text: best.size ? nm + ' (' + ranks2.join('-') + ')' : '노메이드'
+    };
+  }
+
+  function betterBadugi(a, b) {
+    if (a[0] !== b[0]) return a[0] > b[0];
+    for (var i = 1; i < Math.max(a.length, b.length); i++) {
+      var x = a[i] == null ? 0 : a[i], y = b[i] == null ? 0 : b[i];
+      if (x !== y) return x < y;
+    }
+    return false;
+  }
+
   /* ---------------------------------------------------------- 원카드 덱 */
   function deckOneCard() {
     var d = deck52();
@@ -159,6 +206,8 @@
     deckOneCard: deckOneCard,
     evaluate: evaluate,
     evaluate5: evaluate5,
+    badugi: badugi,
+    betterBadugi: betterBadugi,
     bjValue: bjValue,
     bjSoft: bjSoft
   };

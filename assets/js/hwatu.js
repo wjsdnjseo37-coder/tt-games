@@ -706,24 +706,39 @@
     var a = cards[0], b = cards[1];
     var m1 = Math.min(a.m, b.m), m2 = Math.max(a.m, b.m);
     var bothGwang = a.gwang && b.gwang;
-    var rank = 0, nm = '';
+    var rank = 0, nm = '', kind = 'normal', note = '';
 
-    if (bothGwang && ((m1 === 3 && m2 === 8))) { rank = 1003; nm = '38광땡'; }
-    else if (bothGwang && m1 === 1 && m2 === 8) { rank = 1002; nm = '18광땡'; }
-    else if (bothGwang && m1 === 1 && m2 === 3) { rank = 1001; nm = '13광땡'; }
-    else if (a.m === b.m) { rank = 900 + a.m; nm = a.m + '땡'; }
+    if (bothGwang && ((m1 === 3 && m2 === 8))) { rank = 1003; nm = '38광땡'; kind = 'gwang'; }
+    else if (bothGwang && m1 === 1 && m2 === 8) { rank = 1002; nm = '18광땡'; kind = 'gwang'; }
+    else if (bothGwang && m1 === 1 && m2 === 3) { rank = 1001; nm = '13광땡'; kind = 'gwang'; }
+    else if (a.m === b.m) { rank = 900 + a.m; nm = a.m + '땡'; kind = 'ttaeng'; }
     else if (m1 === 1 && m2 === 2) { rank = 890; nm = '알리'; }
-    else if (m1 === 1 && m2 === 4) { rank = 880; nm = '독사'; }
+    else if (m1 === 1 && m2 === 4) { rank = 880; nm = '독사'; note = '암행어사 · 땡을 이김'; }
     else if (m1 === 1 && m2 === 9) { rank = 870; nm = '구삥'; }
     else if (m1 === 1 && m2 === 10) { rank = 860; nm = '장삥'; }
-    else if (m1 === 4 && m2 === 10) { rank = 850; nm = '장사'; }
+    else if (m1 === 4 && m2 === 10) { rank = 850; nm = '장사'; note = '49 · 사구'; }
     else if (m1 === 4 && m2 === 6) { rank = 840; nm = '세륙'; }
+    else if (m1 === 3 && m2 === 7) { rank = 700; nm = '땡잡이'; kind = 'japgi'; note = '땡을 이김'; }
     else {
       var k = (a.m + b.m) % 10;
       if (k === 0) { rank = 790; nm = '망통'; }
       else { rank = 800 + k; nm = k + '끗'; }
     }
-    return { rank: rank, name: nm, detail: a.m + '월 · ' + b.m + '월' };
+    return { rank: rank, name: nm, kind: kind, note: note, detail: a.m + '월 · ' + b.m + '월' };
+  }
+
+  function seotdaCompare(x, y) {
+    var gx = x.kind === 'gwang', gy = y.kind === 'gwang';
+    if (gx && gy) return x.rank > y.rank ? 1 : (x.rank < y.rank ? -1 : 0);
+    if (gx) return 1;
+    if (gy) return -1;
+    var ax = x.rank === 880, ay = y.rank === 880;   /* 암행어사(독사) */
+    var bx = x.kind === 'japgi', by = y.kind === 'japgi'; /* 땡잡이 */
+    if (ax && y.kind === 'ttaeng') return 1;
+    if (ay && x.kind === 'ttaeng') return -1;
+    if (bx && y.kind === 'ttaeng') return 1;
+    if (by && x.kind === 'ttaeng') return -1;
+    return x.rank > y.rank ? 1 : (x.rank < y.rank ? -1 : 0);
   }
 
   /* ---------------------------------------------------------- 맞고 점수 */
@@ -788,6 +803,7 @@
     monthName: MONTH_NAME,
     peong: peong,
     seotda: seotda,
+    seotdaCompare: seotdaCompare,
     matgoScore: matgoScore
   };
 }());
