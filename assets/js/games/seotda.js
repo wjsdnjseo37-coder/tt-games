@@ -60,7 +60,6 @@
           '<div class="roundtag" id="sd-round">테이블 입장</div>' +
           '<div class="sd-mat"></div>' +
           '<div class="pot"><span>POT</span><b id="sd-pot">0</b><i>P</i></div>' +
-          '<div class="felt-mark"><span>SEOTDA</span><b>光</b><i>화투 두 장</i></div>' +
         '</div>' +
         '<div class="sd-row mine">' +
           '<div class="sd-hand" id="sd-me-hand"></div>' +
