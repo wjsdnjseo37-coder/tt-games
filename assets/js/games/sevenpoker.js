@@ -59,10 +59,10 @@
         '<div class="potzone">' +
           '<div class="roundtag" id="pk-round">테이블 입장</div>' +
           '<div class="pot"><span>POT</span><b id="pk-pot">0</b><i>P</i></div>' +
-          '<div class="felt-mark">' +
-            '<span>7 CARD POKER</span>' +
-            '<b>♠ ♥ ♣ ♦</b>' +
-            '<i>TT GAMES</i>' +
+          '<div class="table-intro" id="pk-intro">' +
+            '<div class="ti-row"><b>3장</b><span>2장 히든 + 1장 오픈으로 시작</span></div>' +
+            '<div class="ti-row"><b>5번</b><span>카드마다 베팅 · 체크·콜·레이즈·폴드</span></div>' +
+            '<div class="ti-row"><b>7장</b><span>최고 5장 조합으로 팟을 가져갑니다</span></div>' +
           '</div>' +
         '</div>' +
         '<div class="mezone">' +
@@ -108,6 +108,8 @@
     var bar = $('#pk-actions');
     bar.innerHTML = '';
     bar.className = 'actionbar idle';
+    var intro = $('#pk-intro');
+    if (intro) intro.hidden = false;
     var picker = T.stakePicker({
       label: '판돈',
       hint: '이 포인트로 입장합니다 (보유 ' + T.fmt(T.state.points) + 'P)',
@@ -156,6 +158,8 @@
     var wait = $('#pk-actions');
     wait.className = 'actionbar';
     wait.innerHTML = '<div class="wait-note">카드를 배분합니다…</div>';
+    var intro = $('#pk-intro');
+    if (intro) intro.hidden = true;
     await T.sleep(420);
     if (G.dead) return;
 
