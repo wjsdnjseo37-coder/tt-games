@@ -332,8 +332,8 @@ svg{display:block}
 .seat-id b{font-size:10.5px;color:#fff}
 .seat-id small{font-size:7.5px;letter-spacing:.08em;color:#9ecbb5;font-weight:700}
 .chips{font-size:9.5px;font-weight:800;color:#ffe4a3;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
-.mini-cards{display:flex;gap:0;margin-top:4px;min-height:34px;align-items:flex-end}
-.mini-cards .pc{margin-left:-7px}
+.mini-cards{display:flex;gap:0;margin-top:5px;min-height:44px;align-items:flex-end}
+.mini-cards .pc{--pcw:30px;margin-left:-9px}
 .mini-cards .pc:first-child{margin-left:0}
 
 /* ══════════════════════ 트럼프 카드 ══════════════════════ */
@@ -432,7 +432,12 @@ svg{display:block}
 .tbl.poker{gap:4px}
 .seats{display:flex;gap:6px;flex:none}
 .seats .seat{flex:1;min-width:0;overflow:hidden}
-.potzone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-height:0;position:relative;padding-top:6px}
+.potzone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0;position:relative;padding-top:0}
+.pot-chips{display:flex;flex-direction:column;align-items:center;margin-top:-2px}
+.pot-chips i{display:block;width:40px;height:12px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28),0 2px 4px rgba(0,0,0,.35)}
+.pot-chips i.c1{background:linear-gradient(180deg,#ff9b9b,#c93a3a)}
+.pot-chips i.c2{background:linear-gradient(180deg,#9fc0ff,#2f63c9);margin-top:-5px}
+.pot-chips i.c3{background:linear-gradient(180deg,#ffe08a,#d9a02a);margin-top:-5px}
 .felt-mark{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:.34}
 .felt-mark span{display:block;font-size:7px;letter-spacing:.3em;color:#cfeddd;font-weight:800}
 .felt-mark b{display:block;font-size:22px;line-height:1.25;color:rgba(255,255,255,.55);letter-spacing:.1em}
@@ -443,9 +448,10 @@ svg{display:block}
 .ti-row span{font-size:9.5px;color:#cfe9dc;line-height:1.35}
 .mezone{flex:none;display:flex;flex-direction:column;gap:4px}
 .me-seat{padding:4px 7px;background:rgba(0,0,0,.26)}
-.mycards{display:flex;justify-content:center;min-height:72px;align-items:flex-end;padding-top:2px}
-.mycards .pc{--pcw:50px;margin-left:-13px}
+.mycards{display:flex;justify-content:center;min-height:84px;align-items:flex-end;padding-top:2px}
+.mycards .pc{--pcw:56px;margin-left:-16px;border-radius:6px}
 .mycards .pc:first-child{margin-left:0}
+.mycards:empty{min-height:0}
 .myline{display:flex;align-items:center;justify-content:flex-end;padding:0 3px;min-height:12px}
 .handname{font-size:10.5px;font-weight:800;color:#ffe4a3;margin-left:auto;margin-right:8px}
 .mystack{font-size:9px;color:#bfe3d2;font-variant-numeric:tabular-nums}

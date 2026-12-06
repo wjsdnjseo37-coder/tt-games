@@ -59,6 +59,7 @@
         '<div class="potzone">' +
           '<div class="roundtag" id="pk-round">테이블 입장</div>' +
           '<div class="pot"><span>POT</span><b id="pk-pot">0</b><i>P</i></div>' +
+          '<div class="pot-chips"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>' +
           '<div class="table-intro" id="pk-intro">' +
             '<div class="ti-row"><b>3장</b><span>2장 히든 + 1장 오픈으로 시작</span></div>' +
             '<div class="ti-row"><b>5번</b><span>카드마다 베팅 · 체크·콜·레이즈·폴드</span></div>' +
@@ -167,7 +168,7 @@
     for (var round = 0; round < 3; round++) {
       for (var k = 0; k < G.players.length; k++) {
         G.players[k].cards.push(deck.pop());
-        paintCards();
+        paintAll();
         T.sfx.deal(round * 3 + k);
         await T.sleep(110);
         if (G.dead) return;
@@ -182,7 +183,7 @@
           var p = G.players[j];
           if (p.folded) continue;
           p.cards.push(deck.pop());
-          paintCards();
+          paintAll();
           T.sfx.deal(j);
           await T.sleep(180);
           if (G.dead) return;
@@ -395,13 +396,6 @@
         var node = T.playingCard(card, { down: down, cls: p.i === 0 ? 'md' : 'xs' });
         node.classList.add('deal-in');
         box.appendChild(node);
-      }
-      // 완성 패 강조
-      if (p.cards.length >= 5 && !p.folded) {
-        var best = C.evaluate(p.cards).best || [];
-        Array.prototype.forEach.call(box.children, function (n, idx) {
-          n.classList.remove('best');
-        });
       }
     });
   }
