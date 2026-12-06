@@ -435,7 +435,7 @@
     } else {
       // 무승부(스플릿)
       var humanIn = tie.some(function (p) { return p.human; });
-      var creditBack = humanIn ? share : 0;
+      var creditBack = humanIn ? (share + (me.stack || 0)) : (me.stack || 0);
       if (creditBack) T.credit(creditBack);
       T.record({
         game: game.id, gameName: game.name, ico: '♠',
@@ -445,7 +445,7 @@
       G.busy = false; G.ctx.setBusy(false);
       T.sheet({
         icon: '🤝', kicker: 'SPLIT', title: '무승부 (스플릿)',
-        amount: (creditBack ? '+' : '') + T.fmt(creditBack - G.stake) + ' P',
+        amount: (creditBack - G.stake > 0 ? '+' : '') + T.fmt(creditBack - G.stake) + ' P',
         tone: 'push',
         desc: '두 명이 같은 <b>' + top.eval.name + '</b>으로 팟을 나눴습니다.',
         actions: [
@@ -459,8 +459,8 @@
   function finish(winner, ev) {
     var me = G.players[0];
     var iWon = winner.human;
-    var payout = iWon ? G.pot : 0;
-    if (iWon) T.credit(payout);
+    var payout = (me.stack || 0) + (iWon ? G.pot : 0);
+    if (payout) T.credit(payout);
     G.busy = false;
     G.ctx.setBusy(false);
     var bar0 = $('#pk-actions');
@@ -487,8 +487,10 @@
       net: payout - G.stake,
       title: iWon ? '팟을 가져왔습니다!' : '아쉽습니다',
       desc: iWon
-        ? (ev ? '내 최고 패 <b>' + ev.name + '</b> · 팟 ' + T.fmt(G.pot) + 'P' : '상대가 모두 폴드했습니다 · 팟 ' + T.fmt(G.pot) + 'P')
-        : (ev ? winner.name + '의 <b>' + ev.name + '</b>에 밀렸습니다.' : winner.name + '이 팟을 가져갔습니다.'),
+        ? (ev ? '내 최고 패 <b>' + ev.name + '</b> · 팟 ' + T.fmt(G.pot) + 'P + 남은 칩 ' + T.fmt(me.stack) + 'P'
+              : '상대가 모두 폴드했습니다 · 팟 ' + T.fmt(G.pot) + 'P')
+        : (ev ? winner.name + '의 <b>' + ev.name + '</b>에 밀렸습니다. 남은 칩 ' + T.fmt(me.stack) + 'P은 돌려받습니다.'
+              : winner.name + '이 팟을 가져갔습니다. 남은 칩 ' + T.fmt(me.stack) + 'P은 돌려받습니다.'),
       replay: startHand,
       leave: idle
     });

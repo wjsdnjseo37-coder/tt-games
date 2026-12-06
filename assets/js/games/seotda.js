@@ -50,7 +50,7 @@
       me: [], ai: [], pot: 0, level: 0, round: 0, done: true
     };
     host.innerHTML =
-      '<div class="tbl seotda" data-emblem="섯다">' +
+      '<div class="tbl seotda">' +
         '<div class="sd-row ai">' +
           '<div class="sd-tag">AI 상대 <span id="sd-ai-name">한강</span></div>' +
           '<div class="sd-hand" id="sd-ai-hand"></div>' +
@@ -277,9 +277,9 @@
     G.done = true;
     G.busy = false; G.ctx.setBusy(false);
     var stake = G.stake;
-    var payout = 0, net = 0;
-    if (win === true) { payout = G.pot; net = payout - stake; }
-    else if (win === null) { payout = Math.floor(G.pot / 2); net = payout - stake; }
+    var potShare = win === true ? G.pot : (win === null ? Math.floor(G.pot / 2) : 0);
+    var payout = (G.stack.me || 0) + potShare;
+    var net = payout - stake;
 
     if (payout) T.credit(payout);
     T.record({
@@ -290,7 +290,7 @@
     T.result({
       net: net,
       title: win === true ? '한 장에 이겼습니다!' : win === null ? '무승부' : '아쉽습니다',
-      desc: detail + (payout ? '<br>팟 <b>' + T.fmt(G.pot) + 'P</b> 정산' : ''),
+      desc: detail + '<br>팟 <b>' + T.fmt(G.pot) + 'P</b> · 남은 칩 <b>' + T.fmt(G.stack.me || 0) + 'P</b>' + (payout ? ' 환급' : ''),
       tone: win === null ? 'push' : undefined,
       replay: start,
       leave: idle

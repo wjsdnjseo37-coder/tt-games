@@ -40,7 +40,7 @@
       over: true, canPick: false, handResolve: null
     };
     host.innerHTML =
-      '<div class="tbl matgo" data-emblem="고">' +
+      '<div class="tbl matgo">' +
         '<div class="mg-top">' +
           '<div class="mg-side">' +
             '<span class="ava ai">🤖</span>' +
@@ -300,8 +300,13 @@
       var info = T.el('div', 'gs-info',
         '<b>' + score.total + '점</b><span>' + score.text + '</span>');
       bar.appendChild(info);
-      bar.appendChild(T.mkBtn('고', 'gold', function () { resolve('go'); }, { sub: '계속 · 배당 2배' }));
-      bar.appendChild(T.mkBtn('스톱', 'primary', function () { resolve('stop'); }, { sub: '지금 정산' }));
+      var done = function (v) {
+        bar.innerHTML = '';
+        bar.className = 'actionbar';
+        resolve(v);
+      };
+      bar.appendChild(T.mkBtn('고', 'gold', function () { done('go'); }, { sub: '계속 · 배당 2배' }));
+      bar.appendChild(T.mkBtn('스톱', 'primary', function () { done('stop'); }, { sub: '지금 정산' }));
       $('#mg-caption').textContent = '고 또는 스톱을 선택하세요';
     });
   }
