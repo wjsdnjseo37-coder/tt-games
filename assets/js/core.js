@@ -697,10 +697,23 @@
   var bannerTimer = null;
   var bannerIdx = 0;
   var BANNERS = [
-    { tag: 'TT ORIGINAL', title: '세븐포커 · 블랙잭', desc: '정통 카드게임을 한 손에', art: '♠♥', tone: 'a' },
-    { tag: '한국 대표', title: '섯다 · 뉴맞고', desc: '화투 두 장의 승부, 열 장의 계산', art: '🌺', tone: 'b' },
-    { tag: '캐주얼', title: '원카드 배틀', desc: 'AI와 1:1, 먼저 다 내면 승리', art: '🃏', tone: 'c' }
+    { tag: 'TT ORIGINAL', title: '세븐포커 · 블랙잭', desc: '정통 카드게임을 한 손에', tone: 'a', art: 'suits' },
+    { tag: '한국 대표', title: '섯다 · 뉴맞고', desc: '화투 두 장의 승부, 열 장의 계산', tone: 'b', art: 'hwatu' },
+    { tag: '캐주얼', title: '원카드 배틀', desc: 'AI와 1:1, 먼저 다 내면 승리', tone: 'c', art: 'stack' }
   ];
+
+  function bannerArt(kind) {
+    if (kind === 'hwatu' && window.HWATU) {
+      return '<div class="bnr-hw">' +
+        '<span>' + window.HWATU.svg({ m: 8, type: 'gwang' }) + '</span>' +
+        '<span>' + window.HWATU.svg({ m: 3, type: 'gwang' }) + '</span>' +
+        '</div>';
+    }
+    if (kind === 'stack') {
+      return '<div class="bnr-stack"><i></i><i></i><i></i><b>1</b></div>';
+    }
+    return '<div class="bnr-suits"><i>♠</i><i>♥</i><i>♣</i><i>♦</i></div>';
+  }
 
   function renderChannels() {
     var box = document.getElementById('channels');
@@ -739,7 +752,7 @@
         '<div class="banner-tag">' + b.tag + '</div>' +
         '<div class="banner-title">' + b.title + '</div>' +
         '<div class="banner-desc">' + b.desc + '</div>' +
-        '<div class="banner-art">' + b.art + '</div>' +
+        '<div class="banner-art">' + bannerArt(b.art) + '</div>' +
         '<div class="banner-dots">' +
           BANNERS.map(function (_, i) { return '<i class="' + (i === bannerIdx % BANNERS.length ? 'on' : '') + '"></i>'; }).join('') +
         '</div>';
