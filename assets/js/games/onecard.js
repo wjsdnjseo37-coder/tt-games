@@ -17,6 +17,7 @@
     badge: '캐주얼',
     live: 'AI 대전',
     tint: 'rgba(200,150,255,.5)',
+    chClass: 'po-onecard',
     minStake: 1000,
     rule: '무늬/숫자 매칭 · 1장 남으면 원카드 선언',
     art: function () {

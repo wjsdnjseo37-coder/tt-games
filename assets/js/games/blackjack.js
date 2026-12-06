@@ -17,6 +17,7 @@
     badge: 'NEW',
     live: 'AI 딜러',
     tint: 'rgba(255,205,120,.5)',
+    chClass: 'po-blackjack',
     minStake: 1000,
     rule: '딜러보다 21에 가깝게 · 블랙잭 1.5배',
     art: function () {

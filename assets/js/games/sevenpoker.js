@@ -21,6 +21,7 @@
     badge: '인기',
     live: 'AI 3명',
     tint: 'rgba(120,170,255,.5)',
+    chClass: 'po-poker',
     minStake: 1000,
     rule: '3장 → 초이스 → 4·5·6·7장 · 스트리트마다 베팅',
     art: function () {
@@ -35,12 +36,16 @@
     G = {
       host: host, ctx: ctx, dead: false, busy: false,
       room: ctx.room, stake: ctx.stake || 5000,
-      players: [], pot: 0, phase: 0, resolvePlayer: null, choiceResolve: null
+      players: [], pot: 0, phase: 0, resolvePlayer: null, choiceResolve: null, peel: 0, peelResolve: null
     };
     host.innerHTML =
       '<div class="tbl poker">' +
         '<div class="felt"></div><div class="woodrim"></div>' +
         '<div class="pk-table"></div>' +
+        '<div class="pk-jackpot"><span>JACKPOT</span><b id="pk-jackpot">12,480,000</b><i>P</i></div>' +
+        '<div class="pk-dealer">D</div>' +
+        '<div class="pk-emblem"><b>HANGAME POKER</b><span>SEVEN CARD</span><i>♠ ♥ ♦ ♣</i></div>' +
+        '<button class="pk-rankbtn" id="pk-rankbtn" type="button">📖 족보표</button>' +
         '<div class="pk-seats">' +
           [1, 2, 3].map(function (i) {
             return '<div class="pk-seat p' + i + '" data-seat="' + i + '">' +
@@ -50,12 +55,18 @@
               '</div>' +
               '<div class="mini" data-cards="' + i + '"></div>' +
               '<div class="pk-bet" data-bet="' + i + '" hidden></div>' +
+              '<span class="chipstack" data-stack-i="' + i + '"></span>' +
             '</div>';
           }).join('') +
           '<div class="pk-center">' +
             '<div class="roundtag" id="pk-round">테이블 입장</div>' +
+            '<div class="pk-tc">' +
+              '<div class="box"><span>TOTAL</span><b id="pk-total">0</b></div>' +
+              '<div class="box call"><span>CALL</span><b id="pk-call">0</b></div>' +
+            '</div>' +
             '<div class="pot"><span>POT</span><b id="pk-pot">0</b><i>P</i></div>' +
             '<div class="potchips"><i></i><i></i><i></i></div>' +
+            '<span class="chipstack" id="pk-potstack"></span>' +
           '</div>' +
         '</div>' +
         '<div class="pk-me">' +
@@ -67,6 +78,7 @@
             '<span class="handname dim" id="pk-hand">-</span>' +
           '</div>' +
           '<div class="mycards" data-cards="0"></div>' +
+          '<span class="chipstack" data-stack-i="0"></span>' +
         '</div>' +
         '<div class="actionbar" id="pk-actions"></div>' +
       '</div>';
@@ -85,7 +97,11 @@
   function idle() {
     G.busy = false; G.ctx.setBusy(false);
     $('#pk-round').textContent = '테이블 입장';
+    G.peel = 0;
     $('#pk-pot').textContent = '0';
+    var tot = $('#pk-total'); if (tot) tot.textContent = '0';
+    var cal = $('#pk-call'); if (cal) cal.textContent = '0';
+    var js = $('#pk-jackpot'); if (js) js.textContent = T.fmt(jackpotNow());
     $('#pk-hand').textContent = '-';
     $('#pk-hand').className = 'handname dim';
     [0, 1, 2, 3].forEach(function (i) {
@@ -126,6 +142,7 @@
     var unit = betUnit(stake);
     G.busy = true; G.ctx.setBusy(true);
     G.pot = 0; G.phase = 0;
+    G.jackpot = jackpotNow() + 50 + T.rand(180) * 10;
     G.players = [
       { i: 0, name: '나', human: true, cards: [], stack: stake, folded: false, roundBet: 0 },
       { i: 1, name: AI_NAMES[0], human: false, cards: [], stack: stake, folded: false, roundBet: 0 },
@@ -154,6 +171,12 @@
       }
     }
     await T.sleep(200); if (!G || G.dead) return;
+
+    /* 패 쪼기 */
+    var barPeel = $('#pk-actions');
+    barPeel.className = 'actionbar';
+    await peelMyCards();
+    if (!G || G.dead) return;
 
     /* 초이스 */
     var choice = await askChoice();
@@ -260,7 +283,7 @@
       var act;
       markTurn(p.i);
       if (p.human) {
-        act = await askPlayer(toCall, unit, canRaise);
+        act = await askPlayer(p, toCall, unit, canRaise);
         if (!G || G.dead) return;
       } else {
         await T.sleep(380 + T.rand(300));
@@ -320,7 +343,7 @@
     }
   }
 
-  function askPlayer(toCall, unit, canRaise) {
+  function askPlayer(p, toCall, unit, canRaise) {
     return new Promise(function (resolve) {
       var bar = $('#pk-actions');
       bar.innerHTML = '';
@@ -328,17 +351,44 @@
       var done = false;
       function answer(a) { if (done) return; done = true; G.resolvePlayer = null; resolve(a); }
       G.resolvePlayer = answer;
+
+      var room = Math.max(0, p.stack - toCall);
+      var pot = Math.max(G.pot, unit * 4);
+      var quarter = Math.max(unit, Math.round(pot * 0.25 / unit) * unit);
+      var half = Math.max(unit * 2, Math.round(pot * 0.5 / unit) * unit);
+      quarter = Math.min(quarter, room);
+      half = Math.min(half, room);
+
+      setCallBox(toCall);
+
       if (toCall <= 0) {
-        bar.appendChild(T.mkBtn('체크', 'dark', function () { answer({ type: 'check' }); }, { sub: '베팅 없이' }));
+        bar.appendChild(T.mkBtn('체크', 'primary', function () { answer({ type: 'check' }); }, { sub: '베팅 없이' }));
       } else {
         bar.appendChild(T.mkBtn('콜', 'primary', function () { answer({ type: 'call' }); }, { sub: T.fmt(toCall) + 'P' }));
       }
-      if (canRaise) {
-        bar.appendChild(T.mkBtn('하프', 'gold', function () { answer({ type: 'raise', amount: unit, kind: '하프' }); }, { sub: '+' + T.fmt(unit) + 'P' }));
-        bar.appendChild(T.mkBtn('따당', 'dark', function () { answer({ type: 'raise', amount: unit * 2, kind: '따당' }); }, { sub: '+' + T.fmt(unit * 2) + 'P' }));
+      if (canRaise && quarter > 0) {
+        bar.appendChild(T.mkBtn('쿼터', 'dark', function () { answer({ type: 'raise', amount: quarter, kind: '쿼터' }); }, { sub: '+' + T.fmt(quarter) + 'P' }));
       }
-      bar.appendChild(T.mkBtn('폴드', 'red', function () { answer({ type: 'fold' }); }, { sub: '포기' }));
+      if (canRaise && half > 0) {
+        bar.appendChild(T.mkBtn('하프', 'gold', function () { answer({ type: 'raise', amount: half, kind: '하프' }); }, { sub: '+' + T.fmt(half) + 'P' }));
+      }
+      if (canRaise) {
+        bar.appendChild(T.mkBtn('풀', 'violet', function () { answer({ type: 'raise', amount: Math.max(unit, p.stack - toCall), kind: '올인' }); }, { sub: '올인' }));
+      }
+      bar.appendChild(T.mkBtn('다이', 'red', function () { answer({ type: 'fold' }); }, { sub: '포기' }));
     });
+  }
+
+  function setCallBox(toCall) {
+    var cal = $('#pk-call');
+    if (cal) cal.textContent = T.fmt(Math.max(0, toCall || 0));
+    var tot = $('#pk-total');
+    if (tot) tot.textContent = T.fmt(G.pot || 0);
+  }
+
+  function jackpotNow() {
+    if (G && G.jackpot) return G.jackpot;
+    return 12480000;
   }
 
   function strength(p) {
@@ -389,7 +439,16 @@
     paintCards();
     paintChips();
     $('#pk-pot').textContent = T.fmt(G.pot);
+    var totEl = $('#pk-total'); if (totEl) totEl.textContent = T.fmt(G.pot);
+    var jsEl = $('#pk-jackpot'); if (jsEl) jsEl.textContent = T.fmt(G.jackpot || jackpotNow());
     G.players.forEach(function (p) {
+      var st = $('[data-stack-i="' + p.i + '"]');
+      if (st) {
+        var n = Math.min(7, Math.ceil((p.roundBet || 0) / Math.max(1, betUnit(G.stake))));
+        var html = '';
+        for (var c = 0; c < n; c++) html += '<i class="' + (c < 2 ? 'c25' : (c < 4 ? 'c5' : 'c1')) + '"></i>';
+        st.innerHTML = html;
+      }
       if (!p.i) return;
       var seat = $('[data-seat="' + p.i + '"]');
       if (seat) {
@@ -433,9 +492,11 @@
       if (force) box.innerHTML = '';
       if (box.children.length > p.cards.length) box.innerHTML = '';
       for (var i = box.children.length; i < p.cards.length; i++) {
-        var down = !p.human && i < 2 && !p.revealed;
+        var peel = p.human ? (G.peel || 0) : 99;
+        var down = (!p.human && i < 2 && !p.revealed) || (p.human && !p.revealed && i >= peel);
         var card = down ? null : p.cards[i];
         var node = T.playingCard(card, { down: down });
+        if (p.human && i < 3 && !p.revealed) node.dataset.peel = i;
         box.appendChild(node);
       }
       if (p.hiddenSixth != null) { /* reserved */ }
@@ -484,7 +545,16 @@
   function finish(winner, ev) {
     var me = G.players[0];
     var iWon = winner.human;
-    var payout = (me.stack || 0) + (iWon ? G.pot : 0);
+    var jackpotBonus = 0;
+    if (iWon && ev && ev.cat >= 5) {
+      jackpotBonus = Math.min(G.jackpot || 0, G.stake * 20);
+      G.jackpot = 12480000;
+      T.credit(jackpotBonus);
+      if (window.FX) { FX.fireworks(); FX.confetti({ count: 90 }); }
+      T.sfx.jackpot();
+      T.toast('JACKPOT! +' + T.fmt(jackpotBonus) + ' P', 'gold');
+    }
+    var payout = (me.stack || 0) + (iWon ? G.pot : 0) + jackpotBonus;
     if (payout) T.credit(payout);
     G.busy = false; G.ctx.setBusy(false);
     var bar = $('#pk-actions');
@@ -499,7 +569,15 @@
       if (ms) ms.style.boxShadow = 'inset 0 0 0 1.5px rgba(120,240,190,.9),0 0 18px rgba(80,240,180,.45)';
     }
     paintAll();
-    if (iWon) { T.fx.text('WIN!', 'gold'); T.fx.spark(window.innerWidth / 2, window.innerHeight * 0.45, 16); }
+    if (iWon) {
+      T.fx.text('WIN!', 'gold');
+      var c0 = T.$('.pk-me') || null;
+      var pt = c0 ? c0.getBoundingClientRect() : null;
+      if (window.FX) {
+        FX.confetti({ count: 60 });
+        FX.burst(pt ? pt.left + pt.width / 2 : 195, pt ? pt.top + 20 : 420, { count: 26, speed: 6 });
+      }
+    }
 
     var detail = iWon
       ? '내 패: ' + (ev ? ev.name : '상대 전원 폴드')
@@ -513,6 +591,7 @@
         '<div class="rrow"><b>팟</b><span>' + T.fmt(G.pot) + ' P</span></div>' +
         '<div class="rrow"><b>내 패</b><span>' + (ev && iWon ? ev.name : '-' ) + '</span></div>' +
         '<div class="rrow"><b>남은 칩 환급</b><span>' + T.fmt(me.stack) + ' P</span></div>' +
+        (jackpotBonus ? '<div class="rrow"><b>잭팟 보너스</b><span>+' + T.fmt(jackpotBonus) + ' P</span></div>' : '') +
       '</div>';
 
     T.result({
@@ -525,6 +604,103 @@
       leave: idle
     });
   }
+
+  /* ══════════════════════ 패 쪼기 ══════════════════════ */
+  function peelMyCards() {
+    return new Promise(function (resolve) {
+      G.peel = 0;
+      paintCards(true);
+      var bar = $('#pk-actions');
+      bar.innerHTML = '';
+      bar.className = 'actionbar';
+      bar.appendChild(T.el('div', 'wait-note on', '내 패 3장을 눌러 한 장씩 쪼개 보세요'));
+      var all = T.mkBtn('한 번에 보기', 'dark', function () { reveal(3); }, { sub: '3장 모두' });
+      all.style.flex = '0 0 40%';
+      bar.appendChild(all);
+      var done = false;
+      function reveal(n) {
+        if (done) return;
+        G.peel = n;
+        T.sfx.flip();
+        paintCards(true);
+        if (n >= 3) {
+          done = true;
+          G.peelResolve = null;
+          bar.innerHTML = '<div class="wait-note">패를 확인했습니다</div>';
+          setTimeout(resolve, 260);
+        } else {
+          bindPeel();
+        }
+      }
+      function bindPeel() {
+        var box = $('[data-cards="0"]');
+        if (!box) return;
+        T.$$('.pc', box).forEach(function (node) {
+          var i = Number(node.dataset.peel);
+          if (isNaN(i)) return;
+          node.style.cursor = 'pointer';
+          node.addEventListener('click', function () {
+            if (done) return;
+            if (i <= G.peel) return;
+            node.classList.add('peel-open');
+            reveal(i + 1);
+            var pt = node.getBoundingClientRect();
+            if (window.FX) {
+              FX.burst(pt.left + pt.width / 2, pt.top + pt.height / 2, { count: 10, speed: 3.4, size: 2.6, g: 0.18 });
+              FX.gold(pt.left + pt.width / 2, pt.top + pt.height / 2, { count: 8, w: 50 });
+            }
+            T.haptic && T.haptic('light');
+          });
+        });
+      }
+      G.peelResolve = reveal;
+      bindPeel();
+    });
+  }
+
+  /* ══════════════════════ 족보표 ══════════════════════ */
+  var RANKS = [
+    ['로열 플러시', '10·J·Q·K·A 같은 무늬', '최강'],
+    ['스트레이트 플러시', '같은 무늬 5장 연속', ''],
+    ['포카드', '같은 숫자 4장', ''],
+    ['풀하우스', '트리플 + 원페어', ''],
+    ['플러시', '같은 무늬 5장', ''],
+    ['스트레이트', '숫자 5장 연속', ''],
+    ['트리플', '같은 숫자 3장', ''],
+    ['투페어', '원페어 2개', ''],
+    ['원페어', '같은 숫자 2장', ''],
+    ['탑', '가장 높은 카드', '']
+  ];
+
+  function openRanks() {
+    var root = document.getElementById('modal-root');
+    root.innerHTML =
+      '<div class="rank-modal" id="rank-modal">' +
+        '<div class="rank-card">' +
+          '<h3>📖 세븐포커 족보</h3>' +
+          '<p>7장 중 가장 좋은 5장으로 승부합니다. 위쪽이 강한 족보입니다.</p>' +
+          '<div class="rank-grid">' +
+            RANKS.map(function (r, i) {
+              return '<div class="rank-row"><b>' + (i + 1) + '</b><span>' + r[0] + '</span><small>' + r[1] + '</small></div>';
+            }).join('') +
+          '</div>' +
+          '<p class="tiny-note" style="margin-top:8px">초이스: 3장 중 1장을 바꿀 수 있습니다 · 베팅: 체크/콜 · 쿼터 · 하프 · 풀 · 다이</p>' +
+          '<button class="gbtn ghost block" data-rclose type="button" style="margin-top:8px;height:44px">닫기</button>' +
+        '</div>' +
+      '</div>';
+    var modal = root.querySelector('#rank-modal');
+    requestAnimationFrame(function () { modal.classList.add('open'); });
+    function close() { modal.classList.remove('open'); setTimeout(function () { root.innerHTML = ''; }, 200); }
+    root.querySelector('[data-rclose]').addEventListener('click', close);
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+  }
+
+  var _mount = game.mount;
+  game.mount = function (host, ctx) {
+    _mount(host, ctx);
+    var btn = document.getElementById('pk-rankbtn');
+    if (btn) btn.addEventListener('click', function () { T.sfx.click(); openRanks(); });
+  };
 
   T.registerGame(game);
 }());

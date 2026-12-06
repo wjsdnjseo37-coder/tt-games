@@ -12,8 +12,8 @@
   var C = {
     ink: '#1b1512',
     line: '#21170f',
-    frame: '#c8141c',
-    frameDeep: '#8c0c12',
+    frame: '#c00f18',
+    frameDeep: '#7a070d',
     paper: '#fdf8ea',
     red: '#d0201f',
     red2: '#e8434c',
@@ -692,7 +692,7 @@
     var clip = 'hwclip' + (uid++);
     return '<svg class="hw-svg" viewBox="0 0 100 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<defs><clipPath id="' + clip + '"><rect x="5.4" y="5.4" width="89.2" height="139.2" rx="4.6"/></clipPath></defs>' +
-      '<rect x="0.9" y="0.9" width="98.2" height="148.2" rx="8.4" fill="' + C.paper + '" stroke="' + C.frame + '" stroke-width="3.2"/>' +
+      '<rect x="0.9" y="0.9" width="98.2" height="148.2" rx="8.4" fill="' + C.paper + '" stroke="' + C.frame + '" stroke-width="4.2"/>' +
       '<rect x="3" y="3" width="94" height="144" rx="6.2" fill="none" stroke="' + C.frameDeep + '" stroke-width=".7" opacity=".55"/>' +
       '<rect x="5.4" y="5.4" width="89.2" height="139.2" rx="4.6" fill="' + C.paper + '"/>' +
       '<g clip-path="url(#' + clip + ')">' + art + '</g>' +

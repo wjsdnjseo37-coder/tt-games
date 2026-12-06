@@ -25,7 +25,17 @@
     stakes: {},
     lastAttend: '',
     attendStreak: 0,
-    missionClaimed: ''
+    missionClaimed: '',
+    missionPlaysClaimed: '',
+    missionCapsClaimed: '',
+    piggy: 0,
+    avatarIdx: 0,
+    theme: 'emerald',
+    ownedAvatars: [0],
+    ownedThemes: ['emerald'],
+    capsDay: '',
+    capsLeft: 3,
+    settingsSeen: false
   };
 
   /* ---------------------------------------------------------- 저장 */
@@ -42,6 +52,15 @@
       if (typeof d.lastAttend === 'string') state.lastAttend = d.lastAttend;
       if (typeof d.attendStreak === 'number') state.attendStreak = d.attendStreak;
       if (typeof d.missionClaimed === 'string') state.missionClaimed = d.missionClaimed;
+      if (typeof d.missionPlaysClaimed === 'string') state.missionPlaysClaimed = d.missionPlaysClaimed;
+      if (typeof d.missionCapsClaimed === 'string') state.missionCapsClaimed = d.missionCapsClaimed;
+      if (typeof d.piggy === 'number') state.piggy = Math.max(0, d.piggy);
+      if (typeof d.avatarIdx === 'number') state.avatarIdx = d.avatarIdx;
+      if (typeof d.theme === 'string') state.theme = d.theme;
+      if (Array.isArray(d.ownedAvatars)) state.ownedAvatars = d.ownedAvatars;
+      if (Array.isArray(d.ownedThemes)) state.ownedThemes = d.ownedThemes;
+      if (typeof d.capsDay === 'string') state.capsDay = d.capsDay;
+      if (typeof d.capsLeft === 'number') state.capsLeft = d.capsLeft;
     } catch (e) { /* 저장소 사용 불가 */ }
   }
 
@@ -55,7 +74,16 @@
         stakes: state.stakes,
         lastAttend: state.lastAttend,
         attendStreak: state.attendStreak,
-        missionClaimed: state.missionClaimed
+        missionClaimed: state.missionClaimed,
+        missionPlaysClaimed: state.missionPlaysClaimed,
+        missionCapsClaimed: state.missionCapsClaimed,
+        piggy: state.piggy,
+        avatarIdx: state.avatarIdx,
+        theme: state.theme,
+        ownedAvatars: state.ownedAvatars,
+        ownedThemes: state.ownedThemes,
+        capsDay: state.capsDay,
+        capsLeft: state.capsLeft
       }));
     } catch (e) { /* 무시 */ }
   }
@@ -98,7 +126,13 @@
   ];
 
   function avatarSvg(seed) {
-    var i = typeof seed === 'number' ? seed % AVATARS.length : Math.abs(String(seed || '').split('').reduce(function (a, c) { return a + c.charCodeAt(0); }, 0)) % AVATARS.length;
+    if (seed === 'me') seed = (state && state.avatarIdx) || 0;
+    var i = typeof seed === 'number' ? Math.abs(seed) % AVATARS.length : Math.abs(String(seed || '').split('').reduce(function (a, c) { return a + c.charCodeAt(0); }, 0)) % AVATARS.length;
+    /* 실사풍 아바타 일러스트 (assets/img) — 실패 시 SVG 폴백 */
+    return '<img class="av-img" src="assets/img/av' + i + '.jpg" alt="" draggable="false">';
+  }
+  function avatarSvgLegacy(seed) {
+    var i = typeof seed === 'number' ? Math.abs(seed) % AVATARS.length : Math.abs(String(seed || '').split('').reduce(function (a, c) { return a + c.charCodeAt(0); }, 0)) % AVATARS.length;
     var p = AVATARS[i];
     var hair = '';
     if (p.style === 'bob') {
@@ -327,10 +361,15 @@
     entry.t = Date.now();
     state.history.unshift(entry);
     if (state.history.length > 100) state.history.length = 100;
+    var net = (entry.payout || 0) - (entry.bet || 0);
+    if (net > 0) {
+      state.piggy = Math.min(200000, (state.piggy || 0) + Math.round(net * 0.1 / 10) * 10);
+    }
     save();
     renderHistory();
     renderLobbyStats();
     renderLevel();
+    if (window.LOBBY) window.LOBBY.paintLobby();
   }
 
   function histRow(h) {
@@ -395,6 +434,8 @@
     var lv = 1 + Math.min(99, Math.floor(state.history.length / 4));
     var lvn = document.getElementById('user-lv');
     if (lvn) lvn.textContent = 'Lv.' + lv;
+    var bar = document.getElementById('exp-bar');
+    if (bar) bar.style.width = Math.round((state.history.length % 4) / 4 * 100) + '%';
   }
 
   /* ---------------------------------------------------------- 토스트 */
@@ -550,6 +591,7 @@
       });
     });
     root.onclick = function (ev) { if (ev.target === root && opt.dismissible !== false) close(); };
+    if (opt.onMount) setTimeout(function () { opt.onMount(root); }, 0);
     return close;
   }
 
@@ -618,7 +660,7 @@
   }
 
   /* ---------------------------------------------------------- 화면 */
-  var SCREENS = ['lobby', 'table', 'records', 'info'];
+  var SCREENS = ['lobby', 'table', 'attend', 'shop', 'records'];   /* rooms 화면은 별도 */
 
   function showScreen(name) {
     SCREENS.forEach(function (s) {
@@ -633,88 +675,143 @@
       var body = $('.screen-body', sc);
       if (body) body.scrollTop = 0;
     }
-    if (name === 'records') renderHistory();
-    if (name === 'lobby') { renderLobbyStats(); renderPoints(); renderLevel(); }
+    if (name === 'records') { renderHistory(); if (window.LOBBY) window.LOBBY.paintMyPage(); }
+    if (name === 'attend' && window.LOBBY) window.LOBBY.paintAttend();
+    if (name === 'shop' && window.LOBBY) window.LOBBY.paintShop();
+    if (name === 'lobby') { renderLobbyStats(); renderPoints(); renderLevel(); if (window.LOBBY) window.LOBBY.paintLobby(); }
   }
 
   /* ---------------------------------------------------------- 경기장(룸) */
   var ROOMS = [
-    { id: 'practice', name: '연습방', icon: '🎯', stake: 1000, desc: '부담 없이 규칙부터 익히기', tag: '입문' },
-    { id: 'beginner', name: '초보방', icon: '🌱', stake: 5000, desc: '처음 오셨다면 여기부터', tag: '추천' },
-    { id: 'expert', name: '고수방', icon: '🔥', stake: 20000, desc: '실력자들의 진짜 승부처', tag: '인기' },
-    { id: 'premium', name: '프리미엄방', icon: '👑', stake: 50000, desc: '큰 판, 한 수의 승부', tag: 'VIP' }
+    { id: 'c1', name: '1천', stake: 1000, icon: '🌱', desc: '처음 오셨다면 여기부터', tag: '입문' },
+    { id: 'c5', name: '5천', stake: 5000, icon: '🍀', desc: '가볍게 즐기는 기본 채널', tag: '추천' },
+    { id: 'c10', name: '1만', stake: 10000, icon: '🎯', desc: '실력이 붙었을 때', tag: '' },
+    { id: 'c50', name: '5만', stake: 50000, icon: '🔥', desc: '고수들의 진짜 승부처', tag: '인기' },
+    { id: 'c100', name: '10만', stake: 100000, icon: '💎', desc: '한 수로 갈리는 큰 판', tag: '' },
+    { id: 'c500', name: '50만', stake: 500000, icon: '👑', desc: '최고 배팅 전용 채널', tag: 'VIP' },
+    { id: 'free', name: '자유방', stake: 0, icon: '🎲', desc: '내가 원하는 판돈으로', tag: '자유' }
   ];
+
+  /* 한게임식 채널(경기장) 선택 — 전체 화면 */
+  var chState = { gameId: null, chosen: 1, freeVal: 10000 };
+
+  function channelOf(i) { return ROOMS[i] || ROOMS[0]; }
+  function stakeOf(i) {
+    var r = channelOf(i);
+    if (r.id !== 'free') return r.stake;
+    return clamp(chState.freeVal, 1000, Math.max(1000, state.points));
+  }
+  function recommendedIdx() {
+    var best = 0;
+    for (var i = 0; i < ROOMS.length - 1; i++) {
+      if (state.points >= ROOMS[i].stake) best = i;
+    }
+    return best;
+  }
 
   function openRooms(gameId) {
     var g = games[gameId];
     if (!g) return;
-    var root = document.getElementById('room-modal');
-    if (!root) return;
-    var chosen = 1;
-    var art = typeof g.art === 'function' ? g.art() : (g.art || '');
+    var scr = document.getElementById('rooms-screen');
+    if (!scr) return;
+    chState.gameId = gameId;
+    chState.chosen = recommendedIdx();
+    chState.freeVal = clamp(10000, 1000, Math.max(1000, state.points));
 
-    function paint() {
-      root.innerHTML =
-        '<div class="room-panel">' +
-          '<div class="sheet-grab"></div>' +
-          '<div class="room-head">' +
-            '<div class="room-art">' + art + '</div>' +
-            '<div class="rt"><b>' + g.name + '</b><small>' + (g.sub || '') + ' · 경기장 선택</small></div>' +
-            '<button class="room-close" data-close type="button">✕</button>' +
-          '</div>' +
-          '<div class="room-tabs">' +
-            ROOMS.map(function (r, i) {
-              return '<button class="room-tab' + (i === chosen ? ' on' : '') + '" data-room="' + i + '" type="button">' + r.name + '</button>';
-            }).join('') +
-          '</div>' +
-          '<div class="room-list">' +
-            ROOMS.map(function (r, i) {
-              return '<button class="room-item' + (i === chosen ? ' on' : '') + '" data-room="' + i + '" type="button">' +
-                '<span class="rmedal">' + r.icon + '</span>' +
-                '<span class="rmid"><b>' + r.name + ' <em style="font-size:8px;color:#8ef0c8">' + r.tag + '</em></b><small>' + r.desc + '</small></span>' +
-                '<span class="rright"><span class="rbet">' + fmt(r.stake) + '<i>P</i></span>' +
-                '<span class="rppl">AI 대전 · 즉시 입장</span></span>' +
-              '</button>';
-            }).join('') +
-          '</div>' +
-          '<div class="room-foot">' +
-            '<span class="have">보유 <b>' + fmt(state.points) + ' P</b></span>' +
-            '<button class="gbtn gold" data-enter type="button"><span class="bi"><b>' + fmt(ROOMS[chosen].stake) + ' P로 입장</b><i>' + ROOMS[chosen].name + ' · ' + (g.short || g.name) + '</i></span></button>' +
-          '</div>' +
-        '</div>';
-      bind();
+    var sub = document.getElementById('ch-sub');
+    if (sub) sub.textContent = g.name;
+    var ban = document.getElementById('ch-banner');
+    if (ban) {
+      ban.className = 'ch-banner ' + (g.chClass || '');
+      ban.innerHTML =
+        '<div class="chb-art">' + (typeof g.art === 'function' ? g.art() : (g.art || '')) + '</div>' +
+        '<div class="chb-txt"><span>' + (g.live || 'AI 대전') + '</span><b>' + g.name + '</b><small>' + (g.tagline || g.sub || '') + '</small></div>' +
+        '<div class="chb-badge">' + (g.badge || '인기') + '</div>';
     }
+    paintChannels();
 
-    function bind() {
-      $$('[data-room]', root).forEach(function (b) {
-        b.addEventListener('click', function () {
-          chosen = Number(b.dataset.room);
-          sfx.tick();
-          paint();
-        });
+    var back = document.getElementById('ch-back');
+    var enter = document.getElementById('ch-enter');
+    var free = document.getElementById('ch-free');
+    if (back && !back.dataset.bound) {
+      back.dataset.bound = '1';
+      back.addEventListener('click', function () { sfx.click(); leaveRooms(); });
+      enter.addEventListener('click', function () { enterChannel(); });
+      free.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-fd]');
+        if (!b) return;
+        var step = 10000;
+        chState.freeVal = clamp(chState.freeVal + Number(b.dataset.fd) * step, 1000, Math.max(1000, Math.round(state.points / 1000) * 1000));
+        sfx.tick();
+        paintChannels();
       });
-      var close = $('[data-close]', root);
-      if (close) close.addEventListener('click', hide);
-      var enter = $('[data-enter]', root);
-      if (enter) enter.addEventListener('click', function () {
-        sfx.click();
-        var r = ROOMS[chosen];
-        hide();
-        openGame(gameId, r);
+    }
+    showScreen('rooms');
+    scr.hidden = false;
+    renderPoints();
+  }
+
+  function enterChannel() {
+    var r = channelOf(chState.chosen);
+    var stake = stakeOf(chState.chosen);
+    if (state.points < stake) {
+      refill(true);
+      toast('무료 포인트 충전 · ' + fmt(stake) + 'P 입장 가능', 'gold');
+      paintChannels();
+      return;
+    }
+    sfx.click();
+    var room = { id: r.id, name: r.name, stake: stake, icon: r.icon };
+    leaveRooms();
+    openGame(chState.gameId, room);
+  }
+
+  function paintChannels() {
+    var box = document.getElementById('ch-list');
+    if (!box) return;
+    var rec = recommendedIdx();
+    box.innerHTML = ROOMS.map(function (r, i) {
+      var stake = (r.id === 'free') ? chState.freeVal : r.stake;
+      var ok = state.points >= (r.id === 'free' ? 1000 : r.stake);
+      var isRec = i === rec && ok;
+      return '<button class="ch-item' + (i === chState.chosen ? ' on' : '') + (isRec ? ' rec' : '') + '" data-ch="' + i + '" type="button">' +
+        '<span class="ch-medal">' + r.icon + '</span>' +
+        '<span class="ch-mid"><b>' + r.name + (r.tag ? ' <em>' + r.tag + '</em>' : '') + '</b>' +
+          '<small>' + r.desc + ' · 대기 ' + (2 + (i * 3) % 7) + '명</small></span>' +
+        '<span class="ch-right">' +
+          '<span class="ch-stake">' + fmt(stake) + '<i>P</i></span>' +
+          '<span class="ch-status ' + (ok ? 'ok' : 'no') + '">' + (ok ? (isRec ? '추천 · 입장가능' : '입장가능') : '포인트 부족') + '</span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+    $$('.ch-item', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        chState.chosen = Number(b.dataset.ch);
+        sfx.tick();
+        paintChannels();
       });
-      root.onclick = function (ev) { if (ev.target === root) hide(); };
+    });
+    var free = document.getElementById('ch-free');
+    if (free) {
+      free.hidden = channelOf(chState.chosen).id !== 'free';
+      var v = free.querySelector('.val b');
+      if (v) v.textContent = fmt(chState.freeVal);
     }
-
-    function hide() {
-      root.classList.remove('open');
-      setTimeout(function () { root.hidden = true; }, 220);
+    var enter = document.getElementById('ch-enter');
+    if (enter) {
+      var r2 = channelOf(chState.chosen);
+      var st = stakeOf(chState.chosen);
+      var g = games[chState.gameId];
+      enter.querySelector('b').textContent = fmt(st) + ' P로 입장';
+      enter.querySelector('i').textContent = r2.name + ' · ' + (g ? (g.short || g.name) : '');
+      enter.classList.toggle('need', state.points < st);
     }
+  }
 
-    paint();
-    root.hidden = false;
-    root.classList.remove('open');
-    void root.offsetWidth;
-    root.classList.add('open');
+  function leaveRooms() {
+    var scr = document.getElementById('rooms-screen');
+    if (scr) scr.hidden = true;
+    showScreen('lobby');
   }
 
   /* ---------------------------------------------------------- 게임 레지스트리 */
@@ -877,34 +974,35 @@
   /* ---------------------------------------------------------- 로비 */
   var BANNERS = [
     {
-      id: 'matgo', tone: '', tag: 'HANGAME STYLE',
+      id: 'matgo', cls: 'po-matgo', tag: 'HANGAME STYLE · GO-STOP',
       title: '한게임 신맞고', sub: '10장의 계산, 고·스톱의 승부',
       art: function () {
         return '<div class="hw-fan">' +
-          '<span class="hw-mini">' + HWATU.svg({ m: 1, type: 'gwang' }) + '</span>' +
           '<span class="hw-mini">' + HWATU.svg({ m: 3, type: 'gwang' }) + '</span>' +
+          '<span class="hw-mini">' + HWATU.svg({ m: 1, type: 'gwang' }) + '</span>' +
           '<span class="hw-mini">' + HWATU.svg({ m: 8, type: 'gwang' }) + '</span>' +
           '</div>';
       }
     },
     {
-      id: 'seotda', tone: 'tone-seotda', tag: '2 CARDS',
+      id: 'sevenpoker', cls: 'po-poker', tag: 'HANGAME POKER · 7 CARD',
+      title: '한게임 7포커', sub: '잭팟 터지는 실전 포커 테이블',
+      art: function () {
+        return '<div class="pc-fan">' +
+          '<span class="pc-art red"><b>A</b><i>♥</i></span>' +
+          '<span class="pc-art black"><b>K</b><i>♠</i></span>' +
+          '<span class="pc-art red"><b>Q</b><i>♦</i></span>' +
+          '</div>';
+      }
+    },
+    {
+      id: 'seotda', cls: 'po-seotda', tag: '2 CARDS · SEOTDA',
       title: '한게임 섯다', sub: '38광땡부터 망통까지, 단숨의 승부',
       art: function () {
         return '<div class="hw-fan">' +
-          '<span class="hw-mini">' + HWATU.svg({ m: 4, type: 'yeol' }) + '</span>' +
-          '<span class="hw-mini">' + HWATU.svg({ m: 10, type: 'yeol' }) + '</span>' +
+          '<span class="hw-mini">' + HWATU.svg({ m: 3, type: 'gwang' }) + '</span>' +
           '<span class="hw-mini">' + HWATU.svg({ m: 8, type: 'gwang' }) + '</span>' +
           '</div>';
-      }
-    },
-    {
-      id: 'sevenpoker', tone: 'tone-poker', tag: '7 CARD',
-      title: '한게임 세븐포커', sub: '7장을 완성하는 최고의 한 수',
-      art: function () {
-        return '<div class="pips" style="position:absolute;right:14px;top:44px;display:flex;gap:2px">' +
-          '<i style="font-size:40px;color:#fff">♠</i><i style="font-size:40px;color:#ff8fa0">♥</i>' +
-          '</div><div style="position:absolute;right:18px;bottom:10px;font-size:64px;font-weight:900;color:rgba(255,255,255,.9);letter-spacing:-.08em;text-shadow:0 6px 18px rgba(0,0,0,.5)">7</div>';
       }
     }
   ];
@@ -915,20 +1013,19 @@
     var box = document.getElementById('hero');
     if (!box) return;
     var b = BANNERS[bannerIdx % BANNERS.length];
-    box.className = 'hero ' + b.tone;
+    box.className = 'hg-herocard ' + b.cls;
     box.innerHTML =
-      '<div class="hero-in">' +
-        '<span class="hero-tag">' + b.tag + '</span>' +
-        '<div class="hero-title">' + b.title + '<small>' + b.sub + '</small></div>' +
-      '</div>' +
-      '<div class="hero-art">' + b.art() + '</div>' +
-      '<div class="hero-cta"><button class="gbtn gold" data-banner="' + b.id + '" type="button"><span class="bi"><b>지금 입장</b></span></button></div>' +
-      '<div class="hero-stamp">무료 포인트</div>' +
-      '<div class="hero-dots">' + BANNERS.map(function (_, i) {
+      '<span class="hg-hero-gloss"></span>' +
+      '<span class="hg-hero-tag">' + b.tag + '</span>' +
+      '<div class="hg-hero-title">' + b.title + '<small>' + b.sub + '</small></div>' +
+      '<div class="hg-hero-art">' + b.art() + '</div>' +
+      '<button class="hg-hero-cta" data-banner="' + b.id + '" type="button">지금 입장</button>' +
+      '<div class="hg-hero-dots">' + BANNERS.map(function (_, i) {
         return '<i class="' + (i === bannerIdx % BANNERS.length ? 'on' : '') + '"></i>';
       }).join('') + '</div>';
     var cta = $('[data-banner]', box);
     if (cta) cta.addEventListener('click', function () { sfx.click(); openRooms(cta.dataset.banner); });
+    paintPosters();
   }
 
   function startBanner() {
@@ -939,6 +1036,31 @@
     }, 5200);
   }
 
+  var POSTERS = [
+    { id: 'matgo', cls: 'po-matgo', tag: 'GO · STOP', en: 'SINMATGO', line: '10장의 계산,\n고·스톱의 승부' },
+    { id: 'sevenpoker', cls: 'po-poker', tag: '7 CARD POKER', en: 'POKER', line: '잭팟이 터지는\n실전 포커 테이블' }
+  ];
+
+  function paintPosters() {
+    var box = document.getElementById('poster-row');
+    if (!box) return;
+    box.innerHTML = POSTERS.map(function (p) {
+      var g = games[p.id];
+      if (!g) return '';
+      return '<button class="poster ' + p.cls + '" type="button" data-poster="' + p.id + '">' +
+        '<span class="po-shine"></span>' +
+        '<span class="po-tag">' + p.tag + '</span>' +
+        '<span class="po-art">' + (typeof g.art === 'function' ? g.art() : '') + '</span>' +
+        '<span class="po-en">' + p.en + '</span>' +
+        '<span class="po-name">' + p.line.split('\n').map(function (l) { return '<b>' + l + '</b>'; }).join('') + '</span>' +
+        '<span class="po-go">입장하기 <i>▶</i></span>' +
+      '</button>';
+    }).join('');
+    $$('.poster', box).forEach(function (b) {
+      b.addEventListener('click', function () { sfx.click(); openRooms(b.dataset.poster); });
+    });
+  }
+
   var GRID = ['matgo', 'seotda', 'sevenpoker', 'lowbadugi', 'blackjack', 'onecard'];
 
   function renderGameGrid() {
@@ -947,20 +1069,23 @@
     box.innerHTML = GRID.map(function (id) {
       var g = games[id];
       if (!g) return '';
-      return '<button class="gcard" type="button" data-id="' + id + '" style="--tint-soft:' + (g.tint || 'rgba(120,220,180,.5)') + '">' +
+      return '<button class="gcard ' + (g.chClass || '') + '" type="button" data-id="' + id + '">' +
         '<span class="gart">' +
           (g.badge ? '<span class="newbadge">' + g.badge + '</span>' : '') +
           '<span class="live"><i></i>' + (g.live || 'AI 대전') + '</span>' +
           (typeof g.art === 'function' ? g.art() : (g.art || '')) +
         '</span>' +
         '<span class="gname"><b>' + g.name + '</b><small>' + (g.sub || '') + '</small></span>' +
-        '<span class="gfoot"><span class="gstake"><i>판돈</i>' + fmt((ROOMS[1] || {}).stake || 1000) + 'P~</span>' +
+        '<span class="gfoot"><span class="gstake"><i>판돈</i>' + fmt((ROOMS[0] || {}).stake || 1000) + 'P~</span>' +
         '<span class="gplay">입장</span></span>' +
       '</button>';
     }).join('');
+    var cnt = document.getElementById('game-count');
+    if (cnt) cnt.textContent = box.children.length + ' GAMES';
     $$('.gcard', box).forEach(function (b) {
       b.addEventListener('click', function () { sfx.click(); openRooms(b.dataset.id); });
     });
+    paintPosters();
   }
 
   /* ---------------------------------------------------------- 출석 · 미션 */
@@ -1046,6 +1171,61 @@
     });
   }
 
+  /* ---------------------------------------------------------- 설정 · 지갑 */
+  function openSettings() {
+    var themes = [['emerald', '에메랄드'], ['burgundy', '버건디'], ['royal', '로열 블루']];
+    sheet({
+      icon: '⚙️', kicker: 'SETTINGS', title: '설정',
+      desc: '효과음과 테이블 테마를 바꿀 수 있습니다.',
+      body:
+        '<div class="set-row"><b>효과음</b><button class="toggle' + (state.sound ? ' on' : '') + '" data-set-sound type="button"><i></i></button></div>' +
+        '<div class="set-row"><b>테이블 테마</b><span class="set-themes">' +
+          themes.map(function (t) {
+            return '<button class="thm thm-' + t[0] + (state.theme === t[0] ? ' on' : '') + '" data-theme="' + t[0] + '" type="button">' + t[1] + '</button>';
+          }).join('') + '</span></div>' +
+        '<p class="tiny-note">모든 포인트는 게임 전용 가상 포인트입니다.</p>',
+      actions: [{ label: '닫기', cls: 'ghost' }],
+      onMount: function (root) {
+        var sbtn = root.querySelector('[data-set-sound]');
+        if (sbtn) sbtn.addEventListener('click', function () {
+          state.sound = !state.sound; save();
+          sbtn.classList.toggle('on', state.sound);
+          $$('.sound-btn').forEach(function (b) { b.classList.toggle('off', !state.sound); });
+          if (window.LOBBY) window.LOBBY.paintSound();
+        });
+        $$('[data-theme]', root).forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.theme = b.dataset.theme; save();
+            document.body.dataset.theme = state.theme;
+            $$('[data-theme]', root).forEach(function (x) { x.classList.toggle('on', x === b); });
+            if (window.LOBBY) window.LOBBY.paintShop();
+            sfx.click();
+          });
+        });
+      }
+    });
+  }
+
+  function openWallet() {
+    sheet({
+      icon: '🪙', kicker: 'MY WALLET', title: '내 지갑',
+      desc: '게임 전용 가상 포인트입니다. 충전은 무료이고 횟수 제한이 없습니다.',
+      body:
+        '<div class="wallet-big"><span class="coin"></span><b>' + fmt(state.points) + '</b><i>P</i></div>' +
+        '<div class="wallet-rows">' +
+          '<div class="rrow"><b>저금통</b><span>' + fmt(state.piggy || 0) + ' P</span></div>' +
+          '<div class="rrow"><b>보유 아바타</b><span>' + ((state.ownedAvatars || [0]).length) + '개</span></div>' +
+          '<div class="rrow"><b>오늘 캡슐</b><span>' + (STATE_CAPS - (state.capsLeft || 0)) + ' / ' + STATE_CAPS + '회</span></div>' +
+        '</div>',
+      actions: [
+        { label: '무료 충전 +10,000 P', cls: 'gold', onClick: function () { refill(); } },
+        { label: '닫기', cls: 'ghost' }
+      ]
+    });
+  }
+
+  var STATE_CAPS = 3;
+
   /* ---------------------------------------------------------- 초기화 */
   function init() {
     try {
@@ -1073,15 +1253,17 @@
     var qCharge = document.getElementById('q-charge');
     if (qCharge) qCharge.addEventListener('click', function () { sfx.click(); refill(); });
     var qAttend = document.getElementById('q-attend');
-    if (qAttend) qAttend.addEventListener('click', function () { sfx.click(); openAttend(); });
+    if (qAttend) qAttend.addEventListener('click', function () { sfx.click(); showScreen('attend'); });
     var qMission = document.getElementById('q-mission');
-    if (qMission) qMission.addEventListener('click', function () { sfx.click(); openMission(); });
-    var qRank = document.getElementById('q-rank');
-    if (qRank) qRank.addEventListener('click', function () { sfx.click(); showScreen('records'); });
+    if (qMission) qMission.addEventListener('click', function () { sfx.click(); showScreen('attend'); });
+    var qShop = document.getElementById('q-shop');
+    if (qShop) qShop.addEventListener('click', function () { sfx.click(); showScreen('shop'); });
     var btnAttend = document.getElementById('btn-attend');
-    if (btnAttend) btnAttend.addEventListener('click', function () { sfx.click(); openAttend(); });
-    var btnMission = document.getElementById('btn-mission');
-    if (btnMission) btnMission.addEventListener('click', function () { sfx.click(); openMission(); });
+    if (btnAttend) btnAttend.addEventListener('click', function () { sfx.click(); showScreen('attend'); });
+    var btnSettings = document.getElementById('btn-settings');
+    if (btnSettings) btnSettings.addEventListener('click', function () { sfx.click(); openSettings(); });
+    var walletOpen = document.getElementById('wallet-open');
+    if (walletOpen) walletOpen.addEventListener('click', function () { sfx.click(); openWallet(); });
 
     var soundBtns = $$('.sound-btn');
     function paintSound() {

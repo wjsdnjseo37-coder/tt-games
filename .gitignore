@@ -1,3 +1,9 @@
 test_live.py
 test_local.py
 .DS_Store
+shot_now.py
+shot_v4.py
+shot_poker.py
+diag.py
+e2e_v4.py
+*.log

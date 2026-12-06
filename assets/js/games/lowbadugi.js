@@ -21,6 +21,7 @@
     badge: 'NEW',
     live: 'AI 대전',
     tint: 'rgba(190,150,255,.5)',
+    chClass: 'po-poker',
     minStake: 1000,
     rule: '4장 · 아침/점심/저녁 3회 교환 · 낮을수록 강함',
     art: function () {
@@ -42,6 +43,7 @@
     host.innerHTML =
       '<div class="tbl badugi">' +
         '<div class="felt"></div><div class="woodrim"></div>' +
+        '<div class="pk-jackpot"><span>JACKPOT</span><b id="bd-jackpot">12,480,000</b><i>P</i></div>' +
         '<div class="bd-stage">' +
           '<div class="sd-topbar">' +
             '<div class="seatchip">' +
@@ -52,6 +54,10 @@
           '</div>' +
           '<div class="bd-aihand" id="bd-aihand"></div>' +
           '<div class="bd-center">' +
+            '<div class="pk-tc">' +
+              '<div class="box"><span>TOTAL</span><b id="bd-total">0</b></div>' +
+              '<div class="box call"><span>CALL</span><b id="bd-call">0</b></div>' +
+            '</div>' +
             '<div class="pot"><span>POT</span><b id="bd-pot">0</b><i>P</i></div>' +
             '<div class="bd-vs">LOW BADUGI · 낮을수록 강함</div>' +
           '</div>' +
@@ -306,7 +312,7 @@
     if (!G || !G.root) return;
         var txt = act.type === 'fold' ? '다이' : act.type === 'raise' ? '하프' : act.type === 'call' ? '콜' : '체크';
         var el = T.el('div', 'roundtag', AI_NAME + ' · ' + txt);
-        el.style.position = 'absolute'; el.style.left = '50%'; el.style.top = '42%';
+        el.style.position = 'absolute'; el.style.left = '50%'; el.style.top = '34%';
         el.style.transform = 'translate(-50%,-50%)'; el.style.zIndex = 7;
         G.root.appendChild(el);
         setTimeout(function () { el.remove(); }, 850);
@@ -323,11 +329,15 @@
       bar.className = 'actionbar';
       var done = false;
       function a(x) { if (done) return; done = true; resolve(x); }
-      if (toCall <= 0) bar.appendChild(T.mkBtn('체크', 'dark', function () { a({ type: 'check' }); }, { sub: '베팅 없이' }));
+      var cal = document.getElementById('bd-call'); if (cal) cal.textContent = T.fmt(Math.max(0, toCall || 0));
+      var room = Math.max(0, G.stack.me - toCall);
+      if (toCall <= 0) bar.appendChild(T.mkBtn('체크', 'primary', function () { a({ type: 'check' }); }, { sub: '베팅 없이' }));
       else bar.appendChild(T.mkBtn('콜', 'primary', function () { a({ type: 'call' }); }, { sub: T.fmt(toCall) + 'P' }));
       if (canRaise) {
-        bar.appendChild(T.mkBtn('하프', 'gold', function () { a({ type: 'raise', amount: unit() }); }, { sub: '+' + T.fmt(unit()) + 'P' }));
-        bar.appendChild(T.mkBtn('따당', 'dark', function () { a({ type: 'raise', amount: unit() * 2 }); }, { sub: '+' + T.fmt(unit() * 2) + 'P' }));
+        var half = Math.min(room, Math.max(unit(), Math.round(G.pot * 0.5 / unit()) * unit()));
+        bar.appendChild(T.mkBtn('하프', 'gold', function () { a({ type: 'raise', amount: half }); }, { sub: '+' + T.fmt(half) + 'P' }));
+        bar.appendChild(T.mkBtn('따당', 'dark', function () { a({ type: 'raise', amount: Math.min(room, unit() * 2) }); }, { sub: '+' + T.fmt(Math.min(room, unit() * 2)) + 'P' }));
+        bar.appendChild(T.mkBtn('풀', 'violet', function () { a({ type: 'raise', amount: Math.max(unit(), G.stack.me - toCall) }); }, { sub: '올인' }));
       }
       bar.appendChild(T.mkBtn('다이', 'red', function () { a({ type: 'fold' }); }, { sub: '포기' }));
     });
@@ -371,6 +381,8 @@
       aiBox.appendChild(T.playingCard(null, { down: true }));
     }
     $('#bd-pot').textContent = T.fmt(G.pot);
+    var bt = document.getElementById('bd-total'); if (bt) bt.textContent = T.fmt(G.pot);
+    var bj = document.getElementById('bd-jackpot'); if (bj) bj.textContent = T.fmt(12480000 + Math.floor(G.pot * 3.7));
     G.root.querySelector('[data-stack="me"]').textContent = T.fmt(G.stack.me);
     G.root.querySelector('[data-stack="ai"]').textContent = T.fmt(G.stack.ai);
     var bd = C.badugi(G.me);

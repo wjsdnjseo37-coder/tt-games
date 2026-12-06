@@ -22,6 +22,7 @@
     badge: '인기',
     live: 'AI 대전',
     tint: 'rgba(90,230,170,.55)',
+    chClass: 'po-matgo',
     minStake: 1000,
     rule: '10장씩 · 바닥 8장 · 7점 이상에서 고/스톱',
     art: function () {
@@ -45,36 +46,48 @@
       meCap: [], aiCap: [],
       meBonus: 0, aiBonus: 0,
       meGo: 0, aiGo: 0, meShake: 0, aiShake: 0,
-      meLastGo: 0, aiLastGo: 0,
+      meLastGo: 0, aiLastGo: 0, meBomb: 0, aiBomb: 0,
       turn: 'me', over: false, extra: false,
       canPick: false, pickResolve: null,
-      lastCapture: false, bbeok: null, turnNo: 0
+      lastCapture: false, bbeok: null, turnNo: 0,
+      speechTimer: null
     };
     host.innerHTML =
       '<div class="tbl matgo">' +
         '<div class="felt"></div><div class="woodrim"></div>' +
+
         '<div class="mg-top">' +
-          '<div class="seatchip">' +
-            '<div class="avatar sm" data-av="ai"></div>' +
-            '<div class="seat-id"><b>' + AI_NAME + '</b><small>AI · <b id="mg-aicount">10</b>장</small></div>' +
-            '<div class="scoreball"><b id="mg-aiscore">0</b><i>점</i></div>' +
+          '<div class="mg-oppo">' +
+            '<div class="seatline">' +
+              '<div class="seatchip">' +
+                '<div class="avatar sm" data-av="ai"></div>' +
+                '<div class="seat-id"><b>' + AI_NAME + '</b><small>AI · <b id="mg-aicount">10</b>장</small></div>' +
+                '<div class="scoreball"><b id="mg-aiscore">0</b><i>점</i></div>' +
+              '</div>' +
+              '<div class="mg-backs" id="mg-aihand"></div>' +
+            '</div>' +
+            '<div class="mg-speech" id="mg-speech-ai">한 판 가볼까!</div>' +
           '</div>' +
           '<div class="caps" id="mg-aicaps"></div>' +
         '</div>' +
+
+        '<div class="mg-badges" id="mg-badges"></div>' +
+
         '<div class="mg-stage" id="mg-stage">' +
-          '<div class="mg-badges" id="mg-badges"></div>' +
           '<div class="mg-floor" id="mg-floor"></div>' +
-          '<div class="mg-aihand" id="mg-aihand"></div>' +
           '<div class="mg-deck"><i class="b1"></i><i class="b2"></i><i class="b3"></i><b id="mg-deck">20</b><span>남은 패</span></div>' +
-          '<div class="mg-mybar">' +
-            '<div class="seatchip me">' +
-              '<div class="avatar sm" data-av="me"></div>' +
-              '<div class="seat-id"><b>나</b><small>PLAYER</small></div>' +
-              '<div class="scoreball me"><b id="mg-myscore">0</b><i>점</i></div>' +
-            '</div>' +
-            '<div class="caps" id="mg-mycaps"></div>' +
-          '</div>' +
         '</div>' +
+
+        '<div class="mg-myrow">' +
+          '<div class="seatchip me">' +
+            '<div class="avatar sm" data-av="me"></div>' +
+            '<div class="seat-id"><b>나</b><small>PLAYER</small></div>' +
+            '<div class="scoreball me"><b id="mg-myscore">0</b><i>점</i></div>' +
+          '</div>' +
+          '<div class="mg-speech me off" id="mg-speech-me"></div>' +
+          '<div class="caps" id="mg-mycaps"></div>' +
+        '</div>' +
+
         '<div class="mg-handwrap">' +
           '<div class="mg-hand" id="mg-hand"></div>' +
           '<div class="mg-caption" id="mg-caption">패를 골라 주세요</div>' +
@@ -85,9 +98,71 @@
     var av = G.root.querySelector('[data-av="ai"]');
     if (av) av.innerHTML = T.avatar(AI_CANDIDATES[T.rand(AI_CANDIDATES.length)]);
     var avm = G.root.querySelector('[data-av="me"]');
-    if (avm) avm.innerHTML = T.avatar(0);
+    if (avm) avm.innerHTML = T.avatar('me');
 
     idle();
+  }
+
+  /* ══════════════════════ 연출 도우미 ══════════════════════ */
+  function center(el) {
+    if (!el) el = G && G.root;
+    if (!el) return { x: 195, y: 420 };
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  function impact(el) {
+    if (!G || !G.root) return;
+    var c = center(el || $('#mg-stage'));
+    if (window.FX) {
+      FX.shock(c.x, c.y, { speed: 18, w: 5 });
+      FX.burst(c.x, c.y, { count: 26, speed: 6.4, size: 3.6, g: 0.28 });
+      FX.gold(c.x, c.y - 10, { count: 14, w: 120 });
+    }
+    if (T.haptic) T.haptic('light');
+    if (G.root) {
+      G.root.classList.remove('shake');
+      void G.root.offsetWidth;
+      G.root.classList.add('shake');
+      setTimeout(function () { if (G && G.root) G.root.classList.remove('shake'); }, 460);
+    }
+  }
+
+  function banner(main, sub, tone) {
+    if (!G || !G.root) return;
+    var b = T.el('div', 'mg-banner ' + (tone || 'gold'),
+      '<span class="bn-main">' + main + '</span>' + (sub ? '<span class="bn-sub">' + sub + '</span>' : ''));
+    G.root.appendChild(b);
+    var box = b.getBoundingClientRect();
+    if (window.FX) {
+      FX.burst(box.left + box.width / 2, box.top + box.height / 2, { count: 30, speed: 7, size: 4 });
+      FX.gold(box.left + box.width / 2, box.top + box.height / 2, { count: 20, w: box.width });
+    }
+    setTimeout(function () { b.remove(); }, 1550);
+  }
+
+  function hitFx(el, strong) {
+    if (!G || !G.root) return;
+    var c = center(el || $('#mg-floor'));
+    if (window.FX) {
+      FX.burst(c.x, c.y, { count: strong ? 26 : 12, speed: strong ? 6.4 : 4, size: 3.2, g: 0.3 });
+      if (strong) FX.shock(c.x, c.y, { speed: 16, w: 4 });
+    }
+    var n = T.el('div', 'mg-hit', '타악!');
+    n.style.left = (c.x - G.root.getBoundingClientRect().left) + 'px';
+    n.style.top = (c.y - G.root.getBoundingClientRect().top - 10) + 'px';
+    G.root.appendChild(n);
+    setTimeout(function () { n.remove(); }, 700);
+  }
+
+  function say(who, text) {
+    if (!G || !G.root) return;
+    var n = $(who === 'ai' ? '#mg-speech-ai' : '#mg-speech-me');
+    if (!n) return;
+    n.textContent = text;
+    n.classList.remove('off');
+    clearTimeout(G.speechTimer);
+    G.speechTimer = setTimeout(function () { if (n) n.classList.add('off'); }, 2100);
   }
 
   function unmount() { if (G) { G.dead = true; G.over = true; } G = null; }
@@ -107,6 +182,7 @@
     $('#mg-deck').textContent = '20';
     $('#mg-aicount').textContent = '10';
     $('#mg-caption').textContent = '경기장에 입장했습니다';
+    say('ai', '한 판 가볼까!');
 
     var bar = $('#mg-act');
     bar.innerHTML = '';
@@ -133,7 +209,7 @@
     G.busy = true; G.ctx.setBusy(true); G.over = false;
     G.meCap = []; G.aiCap = []; G.meBonus = 0; G.aiBonus = 0;
     G.meGo = 0; G.aiGo = 0; G.meShake = 0; G.aiShake = 0;
-    G.meLastGo = 0; G.aiLastGo = 0; G.extra = false; G.lastCapture = false; G.bbeok = null; G.turnNo = 0;
+    G.meLastGo = 0; G.aiLastGo = 0; G.meBomb = 0; G.aiBomb = 0; G.extra = false; G.lastCapture = false; G.bbeok = null; G.turnNo = 0;
 
     var bar = $('#mg-act');
     bar.className = 'actionbar';
@@ -262,9 +338,9 @@
     if (G.over || !G.canPick) return;
     G.meShake++;
     T.sfx.go();
-    T.fx.text('흔들기!', 'gold');
-    T.fx.shake(G.root);
-    flash('me', '흔들기 ×' + G.meShake);
+    banner('흔들기!', '이길 때 배당 2배', 'gold');
+    impact($('#mg-hand'));
+    say('me', '흔들기!');
     T.toast('흔들기 선언 · 이번 판 승리 시 배당 2배', 'gold');
     paintBadges();
     var bar = $('#mg-act');
@@ -302,19 +378,20 @@
       cap.push(card);
       G.meBonus += (who === 'me' ? 1 : 0);
       G.bbeok = null;
-      T.fx.text('쪽!', 'gold');
-      T.fx.flash();
+      banner('쪽!', '4장 쓸기 · 보너스 1점', 'gold');
+      impact();
       T.sfx.jackpot();
+      say(who, '쪽!');
       G.extra = true;
-      flash(who, '쪽! 4장 쓸기');
       addScore(who, 1);
     } else if (same.length === 2) {
       /* 뻑 · 3장이 바닥에 남는다 */
       G.floor.push(card);
       G.bbeok = card.m;
-      T.fx.text('뻑!', 'red');
+      banner('뻑!', card.m + '월 3장', 'red');
+      impact($('.mg-floor'));
       T.sfx.snap(2);
-      flash(who, '뻑! ' + card.m + '월 3장');
+      say(who, '뻑!');
     } else if (same.length === 1) {
       var f = same[0];
       G.floor.splice(G.floor.indexOf(f), 1);
@@ -327,6 +404,7 @@
     }
     renderFloor();
     paintScores();
+    hitFx($('#mg-floor'), same.length >= 1);
 
     if (same.length >= 1 && same.length < 3) {
       /* 쓸 · 같은 월 4장을 한 번에 다 모은 경우 */
@@ -343,12 +421,9 @@
 
   function captureFx(who, n) {
     T.sfx.chip(Math.min(n, 4));
-    T.fx.text(who === 'me' ? '먹었다!' : 'AI 먹음', who === 'me' ? 'mint' : 'red');
-    var stage = $('#mg-stage');
-    if (stage) {
-      var r = stage.getBoundingClientRect();
-      T.fx.ring(r.left + r.width / 2, r.top + r.height / 2);
-    }
+    impact($('#mg-stage'));
+    if (who === 'me') { say('me', ['좋아!', '먹었다!', '한 장 더!'][T.rand(3)]); }
+    else { say('ai', ['앗!', '이런…', '제법인데?'][T.rand(3)]); }
   }
 
   async function flipCard(who) {
@@ -369,7 +444,7 @@
       same.forEach(function (f) { G.floor.splice(G.floor.indexOf(f), 1); cap.push(f); });
       cap.push(top);
       captured = true;
-      T.fx.text('뻑 먹기!', 'gold');
+      banner('뻑 먹기!', '바닥 3장 싹쓸이', 'gold');
     } else if (same.length === 1) {
       var f = same[0];
       G.floor.splice(G.floor.indexOf(f), 1);
@@ -378,9 +453,9 @@
       if (G.lastCapture) {
         /* 따닥 · 낸 패와 뒤집은 패로 연속 두 번 먹기 */
         G.extra = true;
-        T.fx.text('따닥!', 'gold');
+        banner('따닥!', '한 번 더 · 보너스 1점', 'gold');
+        impact();
         addScore(who, 1);
-        flash(who, '따닥! 한 번 더');
         G.lastCapture = false;
       }
     } else {
@@ -444,9 +519,9 @@
         G.meGo++;
         G.meLastGo = s.total;
         T.sfx.go();
-        T.fx.text('고!', 'gold');
-        T.fx.shake(G.root);
-        flash('me', '고! ×' + Math.pow(2, G.meGo + 1));
+        banner('고!', '배당 ×' + Math.pow(2, G.meGo + 1), 'gold');
+        impact();
+        say('me', '고!');
         paintBadges();
         await T.sleep(420);
       }
@@ -458,8 +533,8 @@
         G.aiGo++;
         G.aiLastGo = s.total;
         T.sfx.go();
-        T.fx.text(AI_NAME + ' 고!', 'red');
-        flash('ai', '고! ×' + Math.pow(2, G.aiGo + 1));
+        banner(AI_NAME + ' 고!', '상대가 고를 외쳤습니다', 'red');
+        say('ai', '고!');
         paintBadges();
         await T.sleep(430);
       }
@@ -590,6 +665,7 @@
           return '<div class="rrow' + (l.val.charAt(0) === '-' ? ' minus' : '') + '"><b>' + l.label + '</b><span>' + l.val + '</span></div>';
         }).join('') +
         '<div class="rrow"><b>건 판돈</b><span>' + T.fmt(G.stake) + ' P</span></div>' +
+        '<div class="rrow"><b>배당 배수</b><span>×' + mult + '</span></div>' +
         '<div class="rrow"><b>최종 정산 (순이익)</b><span>' + ((payout - G.stake) > 0 ? '+' : '') + T.fmt(payout - G.stake) + ' P</span></div>' +
       '</div>';
 
@@ -605,7 +681,10 @@
         replay: function () { start(); },
         leave: function () { idle(); }
       });
-      if (win === true && (G.meShake || ms.total >= 10)) { T.sfx.jackpot(); }
+      if (win === true) {
+        if (window.FX) FX.confetti({ count: 80 });
+        if (G.meShake || ms.total >= 10) T.sfx.jackpot();
+      }
     }, 520);
   }
 
@@ -618,7 +697,7 @@
     var canMonths = {};
     if (G.canPick) G.meHand.forEach(function (c) { canMonths[c.m] = true; });
     G.floor.forEach(function (c) {
-      var n = T.hwatuCard(c, { cls: 'fl' + (pop ? ' deal-in' : '') + (canMonths[c.m] ? ' hint' : '') + (G.bbeok === c.m ? ' same' : '') });
+      var n = T.hwatuCard(c, { cls: 'fl' + (canMonths[c.m] ? ' hint' : '') + (G.bbeok === c.m ? ' same' : '') });
       n.dataset.id = c.id;
       box.appendChild(n);
     });
@@ -636,7 +715,7 @@
       var matched = G.floor.some(function (f) { return f.m === c.m; });
       var node = T.hwatuCard(c, { cls: (G.canPick && matched ? 'can' : '') });
       node.dataset.id = c.id;
-      node.style.transform = 'rotate(' + ((i - (n - 1) / 2) * 3.2) + 'deg) translateY(' + (Math.abs(i - (n - 1) / 2) * 1.6) + 'px)';
+      void n; void i;
       node.addEventListener('click', function () {
         if (!G.canPick || !G.pickResolve) return;
         T.sfx.tap ? T.sfx.tap() : T.sfx.deal();
@@ -698,6 +777,7 @@
     var out = '';
     if (G.meGo) out += '<span class="badge-chip gold">고 ×' + Math.pow(2, G.meGo) + '</span>';
     if (G.meShake) out += '<span class="badge-chip red">흔들기 ×' + G.meShake + '</span>';
+    if (G.meBomb) out += '<span class="badge-chip red">폭탄 ×' + G.meBomb + '</span>';
     if (G.bbeok) out += '<span class="badge-chip dark">뻑 ' + G.bbeok + '월</span>';
     box.innerHTML = out;
   }
@@ -727,9 +807,9 @@
     var m = cards[0].m;
     var bar = $('#mg-act');
     bar.innerHTML = '<div class="wait-note on">폭탄! ' + m + '월 3장을 한꺼번에 냅니다</div>';
-    T.fx.text('폭탄!', 'gold');
-    T.fx.flash();
-    T.fx.shake(G.root);
+    banner('폭탄!', m + '월 3장 한꺼번에', 'gold');
+    impact();
+    if (window.FX) FX.fireworks({ spots: [[120, 300], [270, 260], [195, 400]] });
     T.sfx.jackpot();
 
     cards.forEach(function (c) {
@@ -740,8 +820,9 @@
     same.forEach(function (f) { G.floor.splice(G.floor.indexOf(f), 1); G.meCap.push(f); });
     cards.forEach(function (c) { G.meCap.push(c); });
     G.meBonus += 1;
+    G.meBomb++;
     renderAll();
-    flash('me', '폭탄! ' + (same.length + 3) + '장');
+    say('me', '폭탄!');
     await T.sleep(600);
     if (!G || G.dead) return;
 

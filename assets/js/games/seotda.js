@@ -43,11 +43,12 @@
     id: 'seotda',
     name: '한게임 섯다',
     short: '섯다',
-    sub: 'SEOTDA · 2 CARDS',
+    sub: 'SEOTDA · 화투 2장/3장',
     tagline: '화투 두 장, 단숨의 승부',
     badge: '인기',
     live: 'AI 대전',
     tint: 'rgba(255,150,110,.5)',
+    chClass: 'po-seotda',
     minStake: 1000,
     rule: '38광땡 > 땡 > 알리 > 독사 > … > 끗 > 망통',
     art: function () {
@@ -69,11 +70,12 @@
       me: [], ai: [], pot: 0, level: 0, round: 0,
       stack: { me: 0, ai: 0 }, roundBet: { me: 0, ai: 0 },
       revealed: false, done: true, peeks: 0, ante: 0,
-      handResolve: null
+      handResolve: null, variant: '2'
     };
     host.innerHTML =
       '<div class="tbl seotda">' +
         '<div class="felt"></div><div class="woodrim"></div>' +
+        '<div class="pk-jackpot"><span>JACKPOT</span><b id="sd-jackpot">12,480,000</b><i>P</i></div>' +
         '<div class="sd-stage">' +
           '<div class="sd-topbar">' +
             '<div class="seatchip">' +
@@ -85,6 +87,10 @@
           '<div class="sd-aihand" id="sd-aihand"></div>' +
           '<div class="sd-center">' +
             '<div class="roundtag" id="sd-round">테이블 입장</div>' +
+            '<div class="pk-tc">' +
+              '<div class="box"><span>TOTAL</span><b id="sd-total">0</b></div>' +
+              '<div class="box call"><span>CALL</span><b id="sd-call">0</b></div>' +
+            '</div>' +
             '<div class="pot" id="sd-pot"><span>POT</span><b>0</b><i>P</i></div>' +
           '</div>' +
           '<div class="sd-myzone">' +
@@ -125,10 +131,15 @@
     panel.style.transform = 'none'; panel.style.width = '100%';
     panel.innerHTML =
       '<h4><span>' + G.room.name + '</span>' + T.fmt(G.stake) + ' P</h4>' +
+      '<div class="sd-opt"><button type="button" data-var="2" class="' + (G.variant !== '3' ? 'on' : '') + '">2장 섯다</button>' +
+      '<button type="button" data-var="3" class="' + (G.variant === '3' ? 'on' : '') + '">3장 섯다</button></div>' +
       '<div class="intro-row"><b>족보</b><span>38광땡 &gt; 땡 &gt; 알리 &gt; 독사 &gt; 구삥 &gt; 장삥 &gt; 장사 &gt; 세륙 &gt; 끗 &gt; 망통</span></div>' +
-      '<div class="intro-row"><b>특수</b><span>독사 = 암행어사(땡 승) · 3월+7월 = 땡잡이 · 49파토는 재경기</span></div>';
+      '<div class="intro-row"><b>특수</b><span>독사 = 암행어사(땡 승) · 3월+7월 = 땡잡이 · 49파토는 재경기' + (G.variant === '3' ? '<br>3장 섯다: 세 장 중 가장 강한 두 장 조합으로 승부' : '') + '</span></div>';
+    panel.querySelectorAll('[data-var]').forEach(function (b2) {
+      b2.addEventListener('click', function () { T.sfx.click(); G.variant = b2.dataset.var; idle(); });
+    });
     bar.appendChild(panel);
-    bar.appendChild(T.mkBtn('패 돌리기', 'primary big', start, { sub: G.room.name + ' · ' + T.fmt(G.stake) + 'P' }));
+    bar.appendChild(T.mkBtn('패 돌리기', 'primary big', start, { sub: G.room.name + ' · ' + T.fmt(G.stake) + 'P · ' + (G.variant === '3' ? '3장' : '2장') }));
     bar.appendChild(T.el('p', 'tbl-note', '패를 쪼개 보고 베팅하세요 · 다이하면 판돈을 잃습니다'));
   }
 
@@ -169,12 +180,13 @@
     T.sfx.shuffle();
     await T.sleep(300); if (!G || G.dead) return;
 
-    G.me.push(deck.pop());
-    G.ai.push(deck.pop());
-    G.me.push(deck.pop());
-    G.ai.push(deck.pop());
+    var nCards = G.variant === '3' ? 3 : 2;
+    for (var d = 0; d < nCards; d++) {
+      G.me.push(deck.pop());
+      G.ai.push(deck.pop());
+    }
     paint(true);
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < nCards * 2; i++) {
       T.sfx.deal(i);
       await T.sleep(140);
       if (!G || G.dead) return;
@@ -206,6 +218,21 @@
     T.sfx.chip(2);
     $('#sd-round').textContent = '1차 베팅';
     await betting();
+  }
+
+  function evalHand(cards) {
+    if (!cards || !cards.length) return { name: '-', rank: -1, note: '', kind: 'normal' };
+    if (cards.length <= 2) return H.seotda(cards);
+    var best = null;
+    for (var i = 0; i < cards.length; i++) {
+      for (var j = i + 1; j < cards.length; j++) {
+        var ev = H.seotda([cards[i], cards[j]]);
+        if (!best || H.seotdaCompare(ev, best) > 0) best = ev;
+      }
+    }
+    best = best || H.seotda(cards.slice(0, 2));
+    best.note = '3장 중 최고 조합' + (best.note ? ' · ' + best.note : '');
+    return best;
   }
 
   function peekAll() {
@@ -244,10 +271,13 @@
       aiBox.dataset.show = String(!!G.showAI);
     }
     $('#sd-pot').querySelector('b').textContent = T.fmt(G.pot);
+    var tot = document.getElementById('sd-total'); if (tot) tot.textContent = T.fmt(G.pot);
+    var jp = document.getElementById('sd-jackpot'); if (jp) jp.textContent = T.fmt(12480000 + Math.floor(G.pot * 3.7));
+    var cal = document.getElementById('sd-call'); if (cal) cal.textContent = T.fmt(G.level || 0);
     G.root.querySelector('[data-stack="me"]').textContent = T.fmt(G.stack.me);
     G.root.querySelector('[data-stack="ai"]').textContent = T.fmt(G.stack.ai);
     if (G.revealed && G.me.length) {
-      var ev = H.seotda(G.me);
+      var ev = evalHand(G.me);
       $('#sd-rank').innerHTML = '<span class="handname">' + ev.name + '</span>' +
         (ev.note ? '<small>' + ev.note + '</small>' : '');
     }
@@ -353,21 +383,25 @@
       bar.className = 'actionbar';
       var done = false;
       function a(x) { if (done) return; done = true; resolve(x); }
+      var cal = document.getElementById('sd-call'); if (cal) cal.textContent = T.fmt(Math.max(0, toCall || 0));
+      var room = Math.max(0, G.stack.me - toCall);
+      var half = Math.min(room, Math.max(G.unit, Math.round(G.pot * 0.5 / G.unit) * G.unit));
       if (toCall <= 0) {
-        bar.appendChild(T.mkBtn('체크', 'dark', function () { a({ type: 'check' }); }, { sub: '베팅 없이' }));
+        bar.appendChild(T.mkBtn('체크', 'primary', function () { a({ type: 'check' }); }, { sub: '베팅 없이' }));
       } else {
         bar.appendChild(T.mkBtn('콜', 'primary', function () { a({ type: 'call' }); }, { sub: T.fmt(toCall) + 'P' }));
       }
       if (canRaise) {
-        bar.appendChild(T.mkBtn('하프', 'gold', function () { a({ type: 'raise', amount: G.unit, kind: '하프' }); }, { sub: '+' + T.fmt(G.unit) + 'P' }));
-        bar.appendChild(T.mkBtn('따당', 'dark', function () { a({ type: 'raise', amount: G.unit * 2, kind: '따당' }); }, { sub: '+' + T.fmt(G.unit * 2) + 'P' }));
+        bar.appendChild(T.mkBtn('하프', 'gold', function () { a({ type: 'raise', amount: half, kind: '하프' }); }, { sub: '+' + T.fmt(half) + 'P' }));
+        bar.appendChild(T.mkBtn('따당', 'dark', function () { a({ type: 'raise', amount: Math.min(room, G.unit * 2), kind: '따당' }); }, { sub: '+' + T.fmt(Math.min(room, G.unit * 2)) + 'P' }));
+        bar.appendChild(T.mkBtn('풀', 'violet', function () { a({ type: 'raise', amount: Math.max(G.unit, G.stack.me - toCall), kind: '올인' }); }, { sub: '올인' }));
       }
       bar.appendChild(T.mkBtn('다이', 'red', function () { a({ type: 'fold' }); }, { sub: '포기' }));
     });
   }
 
   function aiAct(toCall, canRaise) {
-    var ev = H.seotda(G.ai);
+    var ev = evalHand(G.ai);
     var s = ev.rank >= 1000 ? 0.99 : ev.rank >= 900 ? 0.96 : ev.rank >= 850 ? 0.8 : ev.rank >= 800 ? 0.48 : 0.22;
     s += Math.random() * 0.14 - 0.07;
     var bluff = Math.random() < 0.1;
@@ -393,8 +427,15 @@
     G.revealed = true;
     paint(true);
     T.sfx.flip();
-    var me = H.seotda(G.me), ai = H.seotda(G.ai);
+    var me = evalHand(G.me), ai = evalHand(G.ai);
     $('#sd-rank').innerHTML = '<span class="handname">' + me.name + (me.note ? ' · ' + me.note : '') + '</span><small>' + G.aiName + ': ' + ai.name + '</small>';
+    if (me.kind === 'gwang' || me.kind === 'ttaeng' || me.name === '알리' || me.name === '독사') {
+      if (window.FX) { FX.fireworks(); FX.confetti({ count: 50 }); }
+      T.sfx.jackpot();
+      var bn = T.el('div', 'mg-banner gold', '<span class="bn-main">' + me.name + '</span><span class="bn-sub">특수 족보</span>');
+      G.root.appendChild(bn);
+      setTimeout(function () { bn.remove(); }, 1600);
+    }
     T.sleep(700).then(function () {
       if (!G || G.dead) return;
       /* 49파토 재경기 */
