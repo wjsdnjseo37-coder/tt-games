@@ -214,6 +214,7 @@
 
 /* ══════════════════════ 로우바둑이 ══════════════════════ */
 .tbl.badugi{background:transparent}
+.bd-stage{position:relative;z-index:2;flex:1;min-height:0}
 .bd-stage::before{content:"花";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
   font-size:200px;font-weight:900;line-height:1;color:rgba(255,255,255,.04);font-family:"Noto Serif KR",serif;pointer-events:none;z-index:0}
 .bd-aihand{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:flex;gap:6px;z-index:3}
@@ -221,7 +222,7 @@
 .bd-center{position:absolute;left:0;right:0;top:45%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;z-index:4}
 .bd-vs{font-size:9px;font-weight:900;letter-spacing:.16em;color:#cfe9f7;opacity:.72}
 .bd-myzone{position:absolute;left:0;right:0;bottom:4px;display:flex;flex-direction:column;align-items:center;gap:5px;z-index:4}
-.bd-myhead{width:100%;display:flex;justify-content:flex-start;padding:0 12px 2px}
+.bd-myhead{width:100%;height:42px;display:flex;align-items:flex-start;justify-content:flex-start;padding:0 12px 0}
 .bd-myhead .seatchip{padding:3px 7px 3px 3px}
 .bd-myhead .avatar{width:28px;height:28px}
 .bd-myhand{display:flex;gap:8px;align-items:flex-end}
@@ -245,7 +246,7 @@
   border:1px dashed rgba(255,240,190,.18);z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
 .bj-arc span{font-size:8px;font-weight:900;letter-spacing:.18em;color:rgba(255,240,190,.5)}
 .bj-arc b{font-size:30px;font-weight:900;letter-spacing:-.06em;color:rgba(255,240,190,.14);line-height:1}
-.bj-dealer{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:44px}
+.bj-dealer{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:74px}
 .bj-player{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:auto;padding-bottom:22px}
 .bj-cards{display:flex;align-items:flex-end;min-height:66px}
 .bj-cards .pc{--w:46px;margin-left:-15px;transition:transform .2s;box-shadow:0 6px 14px rgba(0,0,0,.5)}
@@ -256,7 +257,7 @@
 }
 .bj-total.dim{color:#dcefff;background:linear-gradient(180deg,#2b5068,#153547);box-shadow:0 2px 0 #071b27}
 .bj-total.bust{color:#fff;background:linear-gradient(180deg,#ff8a8a,#e0344a);box-shadow:0 2px 0 #8f1020}
-.bj-bet{position:absolute;right:10px;bottom:16px;z-index:5;font-size:9.5px;font-weight:900;color:#ffe3a0;
+.bj-bet{position:absolute;left:12px;bottom:30px;z-index:5;font-size:9.5px;font-weight:900;color:#ffe3a0;
   padding:3px 9px;border-radius:9px;background:rgba(2,14,22,.75);box-shadow:inset 0 0 0 1px rgba(255,206,92,.34)}
 .bj-player .seatchip{flex:none}
 .bj-player .seat-id small{white-space:nowrap}

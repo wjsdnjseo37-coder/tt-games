@@ -361,6 +361,7 @@
         G.sel[k] = !G.sel[k];
         T.sfx.tick();
         paint(true);
+        renderHand();
       });
       meBox.appendChild(node);
     }
