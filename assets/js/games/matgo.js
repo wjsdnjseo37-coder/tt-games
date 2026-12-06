@@ -153,6 +153,9 @@
     return new Promise(function (resolve) {
       $('#mg-turn').textContent = '내 차례';
       $('#mg-caption').textContent = '낼 패를 고르세요';
+      var bar = $('#mg-act');
+      bar.className = 'actionbar';
+      bar.innerHTML = '<div class="wait-note">바닥의 같은 월 패를 노려보세요</div>';
       G.canPick = true;
       G.handResolve = function (card) {
         if (!G.canPick) return;
@@ -177,6 +180,9 @@
   async function aiTurn() {
     $('#mg-turn').textContent = 'AI 차례';
     $('#mg-caption').textContent = '';
+    var bar = $('#mg-act');
+    bar.className = 'actionbar';
+    bar.innerHTML = '<div class="wait-note">AI가 패를 고르는 중…</div>';
     renderHands();
     await T.sleep(700 + T.rand(400));
     if (G.dead || G.over) return;

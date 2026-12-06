@@ -44,6 +44,8 @@
         '<div class="oc-aihand" id="oc-aihand"></div>' +
         '<div class="oc-mid">' +
           '<div class="oc-pile draw" id="oc-draw">' +
+            '<div class="pc back b2"></div>' +
+            '<div class="pc back b3"></div>' +
             '<div class="pc back"><span class="pc-back-mark">TT</span></div>' +
             '<b id="oc-drawcount">40</b>' +
           '</div>' +
@@ -284,7 +286,7 @@
       await T.sleep(160);
       if (G.dead) return;
     }
-    if (why) T.toast((who === 'me' ? '나: ' : 'AI: ') + why);
+    if (why) T.toast((who === 'me' ? '내가 ' : 'AI가 ') + why.replace('공격! ', '공격! '));
   }
 
   function reshuffle() {
