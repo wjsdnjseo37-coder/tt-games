@@ -88,7 +88,7 @@ body[data-theme="emerald"]{--felt-0:#22a877;--felt-1:#0d6b4c;--felt-2:#063a29}
   box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 2px 5px rgba(0,0,0,.5)}
 .hg-wallet .coin::after{content:"P";display:grid;place-items:center;height:100%;font-size:11px;font-weight:900;color:#7a4a05}
 .hg-wallet b{font-size:19px;font-weight:900;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.hg-wallet i{font-size:11px;font-weight:900;color:#ffd873;margin-left:-3px}
+.hg-wallet i{display:none}
 .hg-wallet em{margin-left:auto;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:15px;font-weight:900;
   color:#43260a;background:linear-gradient(180deg,#ffe89a,#ffc63c 60%,#e79f12);box-shadow:0 1px 0 #8f5c07,inset 0 1px 0 rgba(255,255,255,.8)}
 .hg-wallet:active{transform:translateY(1px)}
@@ -198,8 +198,8 @@ body[data-theme="emerald"]{--felt-0:#22a877;--felt-1:#0d6b4c;--felt-2:#063a29}
 .po-art .pips i:last-child{color:#ff8fa0}
 .po-art .big{position:absolute;right:2px;bottom:-2px;font-size:66px;font-weight:900;letter-spacing:-.1em;color:rgba(255,255,255,.94);
   text-shadow:0 8px 20px rgba(0,0,0,.55);line-height:1}
-.po-en{position:absolute;left:9px;top:60px;z-index:2;font-size:15px;font-weight:900;letter-spacing:.02em;color:rgba(255,255,255,.28);line-height:.9;white-space:nowrap}
-.po-name{position:absolute;left:11px;bottom:38px;z-index:3;display:flex;flex-direction:column;line-height:1.14}
+.po-en{display:none}
+.po-name{position:absolute;left:11px;bottom:38px;z-index:4;display:flex;flex-direction:column;line-height:1.14;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 .po-name b{font-size:15px;font-weight:900;letter-spacing:-.04em;text-shadow:0 3px 10px rgba(0,0,0,.7)}
 .po-go{position:absolute;left:11px;bottom:11px;z-index:3;display:inline-flex;align-items:center;gap:4px;
   height:22px;padding:0 9px;border-radius:7px;font-size:9px;font-weight:900;color:#43260a;
@@ -488,7 +488,7 @@ body[data-theme="emerald"]{--felt-0:#22a877;--felt-1:#0d6b4c;--felt-2:#063a29}
 @keyframes capShake{0%,100%{transform:rotate(-1.2deg) translateX(-1px)}50%{transform:rotate(1.2deg) translateX(1px)}}
 .cap-machine.open-pop .cap-dome{animation:domeUp .4s}
 @keyframes domeUp{0%{transform:translateY(0)}50%{transform:translateY(-8px) scale(1.04)}100%{transform:none}}
-.cap-result{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;margin:4px 0 10px}
+.cap-result{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:74px;margin:6px 0 12px;padding-top:2px}
 .cap-result b{font-size:30px;font-weight:900;letter-spacing:-.04em;color:#ffe9b0;line-height:1.1}
 .cap-result i{font-size:9.5px;font-style:normal;color:#9fc4e6}
 .cap-result.rolling b{color:#9fc4e6;opacity:.7}
@@ -809,21 +809,21 @@ body[data-theme="emerald"]{--felt-0:#22a877;--felt-1:#0d6b4c;--felt-2:#063a29}
 .si-art.av .av-img{border-radius:50%}
 
 /* 히어로 · 포스터는 실제 일러스트 배너 사용 */
-.hg-herocard{background-size:cover;background-position:center 42%;background-repeat:no-repeat}
-.hg-herocard.po-matgo{background-image:linear-gradient(90deg,rgba(2,22,15,.92) 0%,rgba(2,22,15,.55) 42%,rgba(2,22,15,.04) 74%),url("../img/banner-matgo.jpg")}
-.hg-herocard.po-poker{background-image:linear-gradient(90deg,rgba(2,10,26,.93) 0%,rgba(2,10,26,.58) 42%,rgba(2,10,26,.04) 74%),url("../img/banner-poker.jpg")}
+.hg-herocard{background-size:cover;background-position:center 50%;background-repeat:no-repeat}
+.hg-herocard.po-matgo{background-image:linear-gradient(90deg,rgba(2,22,15,.92) 0%,rgba(2,22,15,.55) 42%,rgba(2,22,15,.04) 74%),url("../img/hero-matgo.jpg")}
+.hg-herocard.po-poker{background-image:linear-gradient(90deg,rgba(2,10,26,.93) 0%,rgba(2,10,26,.58) 42%,rgba(2,10,26,.04) 74%),url("../img/hero-poker.jpg")}
 .hg-herocard.po-seotda{background-image:linear-gradient(90deg,rgba(24,4,6,.95) 0%,rgba(24,4,6,.7) 38%,rgba(24,4,6,.1) 70%),url("../img/banner-seotda.jpg")}
 .hg-hero-art{display:none}
 .hg-herocard::after{background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.45) 100%)}
 
-.poster{background-size:cover;background-position:center 38%;background-repeat:no-repeat}
-.poster.po-matgo{background-image:linear-gradient(180deg,rgba(2,20,14,.1) 0%,rgba(2,20,14,.35) 42%,rgba(2,20,14,.92) 100%),url("../img/banner-matgo.jpg")}
-.poster.po-poker{background-image:linear-gradient(180deg,rgba(2,10,26,.1) 0%,rgba(2,10,26,.35) 42%,rgba(2,10,26,.94) 100%),url("../img/banner-poker.jpg")}
+.poster{background-size:cover;background-position:center 50%;background-repeat:no-repeat}
+.poster.po-matgo{background-image:linear-gradient(180deg,rgba(2,20,14,.1) 0%,rgba(2,20,14,.35) 42%,rgba(2,20,14,.92) 100%),url("../img/hero-matgo.jpg")}
+.poster.po-poker{background-image:linear-gradient(180deg,rgba(2,10,26,.1) 0%,rgba(2,10,26,.35) 42%,rgba(2,10,26,.94) 100%),url("../img/hero-poker.jpg")}
 .po-art{display:none}
 .poster::after{background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.35) 74%,rgba(0,0,0,.6) 100%)}
 
-.gcard.po-matgo .gart{background-image:linear-gradient(180deg,rgba(2,20,14,.05),rgba(2,20,14,.55)),url("../img/banner-matgo.jpg");background-size:cover;background-position:center 42%}
-.gcard.po-poker .gart{background-image:linear-gradient(180deg,rgba(2,10,26,.05),rgba(2,10,26,.6)),url("../img/banner-poker.jpg");background-size:cover;background-position:center 42%}
+.gcard.po-matgo .gart{background-image:linear-gradient(180deg,rgba(2,20,14,.05),rgba(2,20,14,.5)),url("../img/hero-matgo.jpg");background-size:cover;background-position:center 56%}
+.gcard.po-poker .gart{background-image:linear-gradient(180deg,rgba(2,10,26,.05),rgba(2,10,26,.55)),url("../img/hero-poker.jpg");background-size:cover;background-position:center 56%}
 .gcard.po-seotda .gart{background-image:linear-gradient(180deg,rgba(24,4,6,.05),rgba(24,4,6,.55)),url("../img/banner-seotda.jpg");background-size:cover;background-position:center 45%}
 .gcard.po-matgo .gart>.hw-fan,.gcard.po-poker .gart>.hw-fan,.gcard.po-seotda .gart>.hw-fan,
 .gcard.po-matgo .gart>.pips,.gcard.po-poker .gart>.pips,.gcard.po-seotda .gart>.pips,
@@ -833,8 +833,8 @@ body[data-theme="emerald"]{--felt-0:#22a877;--felt-1:#0d6b4c;--felt-2:#063a29}
 .gcard.po-matgo .gart::after,.gcard.po-poker .gart::after,.gcard.po-seotda .gart::after{opacity:.5}
 
 .ch-banner{background-size:cover;background-position:center 42%}
-.ch-banner.po-matgo{background-image:linear-gradient(90deg,rgba(2,20,14,.9),rgba(2,20,14,.3) 62%),url("../img/banner-matgo.jpg")}
-.ch-banner.po-poker{background-image:linear-gradient(90deg,rgba(2,10,26,.92),rgba(2,10,26,.3) 62%),url("../img/banner-poker.jpg")}
+.ch-banner.po-matgo{background-image:linear-gradient(90deg,rgba(2,20,14,.9),rgba(2,20,14,.3) 62%),url("../img/hero-matgo.jpg")}
+.ch-banner.po-poker{background-image:linear-gradient(90deg,rgba(2,10,26,.92),rgba(2,10,26,.3) 62%),url("../img/hero-poker.jpg")}
 .ch-banner.po-seotda{background-image:linear-gradient(90deg,rgba(24,4,6,.92),rgba(24,4,6,.3) 62%),url("../img/banner-seotda.jpg")}
 .chb-art{display:none}
 
@@ -902,3 +902,11 @@ body[data-theme="emerald"]{--felt-0:#22a877;--felt-1:#0d6b4c;--felt-2:#063a29}
 .actionbar.idle .intro-row b{font-size:9.5px}
 .actionbar.idle .intro-row span{font-size:9.5px;line-height:1.5}
 .actionbar.idle .tbl-note{margin:0;font-size:9px}
+
+/* 배경 이미지 크기: 앞선 background 셔틀랜드(특이도 2)보다 뒤에서 확실히 덮어쓰기 */
+.hg-herocard.po-matgo,.hg-herocard.po-poker,.hg-herocard.po-seotda,
+.poster.po-matgo,.poster.po-poker,
+.ch-banner.po-matgo,.ch-banner.po-poker,.ch-banner.po-seotda{
+  background-size:cover;background-position:center 50%;background-repeat:no-repeat;
+}
+.ch-banner.po-matgo,.ch-banner.po-poker,.ch-banner.po-seotda{background-position:center 64%}

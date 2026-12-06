@@ -297,7 +297,7 @@
       var notes = [];
       if (groups.shake) notes.push('흔들기 가능');
       if (groups.bomb) notes.push('폭탄 가능');
-      bar.innerHTML = '<div class="wait-note on">' + (notes.length ? notes.join(' · ') + ' · 패를 고르세요' : '바닥의 같은 월 패를 노려보세요') + '</div>';
+      bar.innerHTML = '<div class="wait-note on">' + (notes.length ? notes.join(' · ') + ' · 패를 고르세요' : '같은 월 패를 고르면 먹습니다') + '</div>';
       if (groups.shake) {
         var hb = T.mkBtn('흔들기', 'gold', function () { declareShake(groups.shake); }, { sub: '이길 때 배당 2배' });
         hb.style.flex = '0 0 33%';
