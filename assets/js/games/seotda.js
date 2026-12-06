@@ -31,11 +31,14 @@
   };
 
   function deckSeotda() {
-    var out = [], id = 0;
+    var full = window.HWATU.deck();
+    var out = [];
     for (var m = 1; m <= 10; m++) {
-      var g = (m === 1 || m === 3 || m === 8);
-      out.push({ id: 's' + (id++), m: m, gwang: g });
-      out.push({ id: 's' + (id++), m: m, gwang: false });
+      var month = full.filter(function (c) { return c.m === m; });
+      var gwang = month.filter(function (c) { return c.type === 'gwang'; })[0];
+      var normal = month.filter(function (c) { return c.type !== 'gwang'; });
+      if (gwang) out.push(gwang);
+      out.push(normal[0]);
     }
     return out;
   }
@@ -47,7 +50,7 @@
       me: [], ai: [], pot: 0, level: 0, round: 0, done: true
     };
     host.innerHTML =
-      '<div class="tbl seotda">' +
+      '<div class="tbl seotda" data-emblem="섯다">' +
         '<div class="sd-row ai">' +
           '<div class="sd-tag">AI 상대 <span id="sd-ai-name">한강</span></div>' +
           '<div class="sd-hand" id="sd-ai-hand"></div>' +
@@ -55,8 +58,9 @@
         '</div>' +
         '<div class="sd-center">' +
           '<div class="roundtag" id="sd-round">테이블 입장</div>' +
+          '<div class="sd-mat"></div>' +
           '<div class="pot"><span>POT</span><b id="sd-pot">0</b><i>P</i></div>' +
-          '<div class="sd-line"></div>' +
+          '<div class="felt-mark"><span>SEOTDA</span><b>光</b><i>화투 두 장</i></div>' +
         '</div>' +
         '<div class="sd-row mine">' +
           '<div class="sd-hand" id="sd-me-hand"></div>' +
@@ -130,6 +134,7 @@
     var ante = Math.max(100, Math.round(stake * 0.1 / 100) * 100);
     G.unit = ante;
     put('me', ante); put('ai', ante);
+    G.level = ante;
     paint();
     T.sfx.chip(2);
     $('#sd-rank').textContent = H.seotda(G.me).name;
@@ -169,7 +174,7 @@
     while (queue.length && guard++ < 8) {
       var who = queue.shift();
       var other = who === 'me' ? 'ai' : 'me';
-      var toCall = G.level - G.roundBet[who];
+      var toCall = Math.max(0, G.level - G.roundBet[who]);
       var canRaise = G.stack[who] > toCall + unit;
 
       if (who === 'me') {

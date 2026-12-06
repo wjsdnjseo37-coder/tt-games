@@ -622,6 +622,9 @@
 
   /* ---------------------------------------------------------- 초기화 */
   function init() {
+    try {
+      if (/[?&]reset=1/.test(location.search)) localStorage.removeItem(KEY);
+    } catch (e) { /* 저장소를 쓸 수 없는 환경 */ }
     load();
     initTelegram();
     fitViewport();

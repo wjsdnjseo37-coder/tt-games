@@ -30,14 +30,15 @@
       stake: T.state.stakes[game.id] || 5000,      deck: [], dealer: [], me: [], dealerHidden: true, done: true, doubled: false
     };
     host.innerHTML =
-      '<div class="tbl bj">' +
+      '<div class="tbl bj" data-emblem="21">' +
         '<div class="bj-side dealer">' +
           '<div class="bj-head"><span class="ava dealer">🎩</span><div class="seat-id"><b>딜러</b><small>DEALER</small></div><span class="bj-total" id="bj-dv">-</span></div>' +
           '<div class="bj-cards" id="bj-dealer"></div>' +
         '</div>' +
         '<div class="bj-center">' +
           '<div class="roundtag" id="bj-msg">테이블에 오신 것을 환영합니다</div>' +
-          '<div class="bj-felt-line"></div>' +
+          '<div class="bj-shoe"><i></i><i></i><i></i><i></i></div>' +
+          '<div class="bj-betzone"><span>BET</span><b id="bj-bet">0</b><i>P</i></div>' +
           '<div class="bj-rule">BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON 17</div>' +
         '</div>' +
         '<div class="bj-side me">' +
@@ -91,6 +92,8 @@
     $('#bj-dealer').innerHTML = '';
     $('#bj-me').innerHTML = '';
     $('#bj-msg').textContent = '카드를 나눕니다';
+    var betEl = $('#bj-bet');
+    if (betEl) betEl.textContent = T.fmt(stake);
     T.sfx.shuffle();
     var bar = $('#bj-act');
     bar.innerHTML = '<div class="wait-note">딜링 중…</div>';
@@ -239,6 +242,8 @@
       msg = detail;
     }
     if (payout) T.credit(payout);
+    var be = $('#bj-bet');
+    if (be) be.textContent = T.fmt(stake);
 
     T.record({
       game: game.id, gameName: game.name, ico: '♥',

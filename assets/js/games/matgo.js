@@ -40,7 +40,7 @@
       over: true, canPick: false, handResolve: null
     };
     host.innerHTML =
-      '<div class="tbl matgo">' +
+      '<div class="tbl matgo" data-emblem="고">' +
         '<div class="mg-top">' +
           '<div class="mg-side">' +
             '<span class="ava ai">🤖</span>' +
@@ -50,12 +50,13 @@
         '</div>' +
         '<div class="mg-aihand" id="mg-aihand"></div>' +
         '<div class="mg-mid">' +
+          '<div class="mg-mat"></div>' +
           '<div class="roundtag" id="mg-turn">테이블 입장</div>' +
           '<div class="mg-floor" id="mg-floor"></div>' +
-        '</div>' +
-        '<div class="mg-deckrow">' +
-          '<div class="mg-cap me" id="mg-mycap"></div>' +
           '<div class="mg-deck"><i></i><b id="mg-deck">20</b><span>장</span></div>' +
+        '</div>' +
+        '<div class="mg-caprow">' +
+          '<div class="mg-cap me" id="mg-mycap"></div>' +
           '<div class="mg-cap ai" id="mg-aicap"></div>' +
         '</div>' +
         '<div class="mg-hand" id="mg-hand"></div>' +
@@ -114,6 +115,9 @@
     $('#mg-hand').innerHTML = '';
     $('#mg-aihand').innerHTML = '';
     $('#mg-turn').textContent = '패 나누는 중';
+    var mbar = $('#mg-act');
+    mbar.className = 'actionbar';
+    mbar.innerHTML = '<div class="wait-note">패를 나눕니다…</div>';
 
     var deck = T.shuffle(H.deck());
     G.meHand = deck.splice(0, 10);
