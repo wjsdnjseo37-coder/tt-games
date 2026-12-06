@@ -74,7 +74,6 @@
               '<span class="chips" data-chips="0">-</span></div>' +
           '</div>' +
           '<div class="mycards" data-cards="0"></div>' +
-          '<div class="myline"><span class="mystack" data-stack="0"></span></div>' +
         '</div>' +
         '<div class="actionbar" id="pk-actions"></div>' +
       '</div>';

@@ -478,7 +478,7 @@ svg{display:block}
 .mezone{flex:none;display:flex;flex-direction:column;gap:4px}
 .me-seat{padding:4px 7px;background:rgba(0,0,0,.26)}
 .mycards{display:flex;justify-content:center;min-height:84px;align-items:flex-end;padding-top:2px}
-.mycards .pc{--pcw:56px;margin-left:-16px;border-radius:6px}
+.mycards .pc{--pcw:52px;margin-left:-18px;border-radius:6px}
 .mycards .pc:first-child{margin-left:0}
 .mycards:empty{min-height:0}
 .myline{display:flex;align-items:center;justify-content:flex-end;padding:0 3px;min-height:12px}
