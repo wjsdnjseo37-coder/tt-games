@@ -512,12 +512,12 @@ svg{display:block}
 .sd-row.mine{gap:5px}
 .sd-tag{font-size:9px;font-weight:700;color:#c6e8d5;letter-spacing:.03em;display:flex;align-items:center;gap:4px}
 .sd-tag span{color:#fff}
-.sd-hand{display:flex;gap:6px;justify-content:center;min-height:100px;align-items:center}
+.sd-hand{display:flex;gap:6px;justify-content:center;min-height:114px;align-items:center}
 .sd-state{font-size:9.5px;font-weight:800;color:#ffe4a3;min-height:12px}
 .sd-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0;position:relative}
 .sd-mat{position:absolute;left:8%;right:8%;top:20%;bottom:20%;border-radius:50%/42%;border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 0 30px rgba(0,0,0,.18);pointer-events:none}
 .sd-line{width:70%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent)}
-.sd-rank{font-size:15px;font-weight:900;letter-spacing:-.02em;color:#fff;padding:4px 14px;border-radius:20px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.sd-rank{margin-top:2px;font-size:15px;font-weight:900;letter-spacing:-.02em;color:#fff;padding:4px 14px;border-radius:20px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.16);text-shadow:0 1px 4px rgba(0,0,0,.6)}
 
 /* ══════════════════════ 맞고 ══════════════════════ */
 .tbl.matgo{gap:2px;padding:6px 7px 4px}
