@@ -95,8 +95,13 @@ GitHub Pages (`main` 브랜치 루트) — 빌드 단계 없음.
 | 블랙잭 | 딜 → 히트/스탠드/더블, 딜러 17 스탠드, 1.5배 블랙잭 정산 확인 |
 | 원카드 | 매칭·공격 카드·원카드 선언 → 승리 정산 확인 |
 | 레이아웃 | 가로 오버플로 0건(app scrollWidth 390/390), 요소 잘림 0건 |
-| 콘솔 오류 | 0건 (`window.__ttErrors` 비어 있음) |
+| 콘솔 오류 | 0건 (`window.__ttErrors` 비어 있음, 라이브 URL 3회 반복 확인) |
 | 문구 점검 | 현금·환전·입금·출금·결제·코인 0건 (무료 가상 포인트 문구만) |
+
+대표 화면 캡처(390×844 · 라이브 URL): `downloads/tt-games-hangame-v3/`
+`01-lobby.png` · `02-matgo.png` · `03-seotda.png` · `04-poker.png` · `05-badugi.png` ·
+`06-blackjack.png` · `07-onecard.png` · `08-room-select.png` · `09-matgo-gostop.png` ·
+`10-matgo-settlement.png` · `13-lobby-games.png`
 
 ## 화투패 (한게임 스타일 · `v20261206u` 이후 유지)
 
