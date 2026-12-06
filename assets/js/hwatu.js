@@ -144,9 +144,10 @@
 
   function kiku(cx, cy, s, c1, c2, c3) {
     var out = '';
-    for (var i = 0; i < 14; i++) out += ell(cx, cy - s * 0.5, s * 0.17, s * 0.5, c1, i * (360 / 14));
-    for (var j = 0; j < 12; j++) out += ell(cx, cy - s * 0.29, s * 0.14, s * 0.36, c2, j * 30 + 15);
-    out += circ(cx, cy, s * 0.24, c3);
+    for (var i = 0; i < 14; i++) out += ell(cx, cy - s * 0.54, s * 0.135, s * 0.54, c1, i * (360 / 14));
+    for (var j = 0; j < 10; j++) out += ell(cx, cy - s * 0.32, s * 0.115, s * 0.36, c2, j * 36 + 18);
+    out += circ(cx, cy, s * 0.17, c3);
+    out += circ(cx, cy, s * 0.08, '#8a5a08');
     return out;
   }
 
@@ -154,11 +155,12 @@
     var out = '';
     for (var i = 0; i < 6; i++) {
       out += '<ellipse cx="' + r1(cx) + '" cy="' + r1(cy - s * 0.6) + '" rx="' + r1(s * 0.44) + '" ry="' + r1(s * 0.6) +
-        '" fill="' + c1 + '" stroke="rgba(110,8,18,.4)" stroke-width="' + r1(s * 0.045) + '" transform="rotate(' + (i * 60) + ' ' + r1(cx) + ' ' + r1(cy) + ')"/>';
+        '" fill="' + c1 + '" stroke="rgba(140,16,26,.28)" stroke-width="' + r1(s * 0.04) + '" transform="rotate(' + (i * 60) + ' ' + r1(cx) + ' ' + r1(cy) + ')"/>';
     }
     for (var j = 0; j < 5; j++) out += ell(cx, cy - s * 0.34, s * 0.3, s * 0.44, c2, j * 72 + 30);
     for (var n = 0; n < 4; n++) out += ell(cx, cy - s * 0.16, s * 0.2, s * 0.28, c3, n * 90 + 45);
-    out += circ(cx, cy, s * 0.15, heart);
+    out += circ(cx, cy, s * 0.13, heart);
+    out += circ(cx, cy, s * 0.05, 'rgba(255,240,200,.75)');
     return out;
   }
 
