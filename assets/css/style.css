@@ -459,6 +459,7 @@ svg{display:block}
 /* ══════════════════════ 세븐포커 ══════════════════════ */
 .tbl.poker{gap:4px}
 .seats{display:flex;gap:6px;flex:none}
+.mini-cards:empty{min-height:0;margin-top:0}
 .seats .seat{flex:1;min-width:0;overflow:hidden}
 .potzone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0;position:relative;padding-top:0}
 .pot-chips{display:flex;flex-direction:column;align-items:center;margin-top:-2px}
@@ -470,7 +471,7 @@ svg{display:block}
 .felt-mark span{display:block;font-size:7px;letter-spacing:.3em;color:#cfeddd;font-weight:800}
 .felt-mark b{display:block;font-size:22px;line-height:1.25;color:rgba(255,255,255,.55);letter-spacing:.1em}
 .felt-mark i{display:block;font-style:normal;font-size:6.5px;letter-spacing:.34em;color:#a9d6c1}
-.table-intro{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:86%;max-width:280px;display:flex;flex-direction:column;gap:6px;padding:11px 12px;border-radius:13px;background:rgba(4,26,18,.42);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 22px -16px #000}
+.table-intro{position:relative;left:auto;top:auto;transform:none;width:92%;max-width:300px;display:flex;flex-direction:column;gap:6px;padding:11px 12px;border-radius:13px;background:rgba(4,26,18,.42);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 22px -16px #000}
 .ti-row{display:flex;align-items:center;gap:8px}
 .ti-row b{flex:none;width:32px;font-size:11px;font-weight:900;color:#ffe4a3;text-align:center;padding:3px 0;border-radius:7px;background:rgba(245,196,81,.14);border:1px solid rgba(245,196,81,.28)}
 .ti-row span{font-size:9.5px;color:#cfe9dc;line-height:1.35}
