@@ -41,7 +41,7 @@
       root: null
     };
     host.innerHTML =
-      '<div class="tbl poker" data-emblem="7">' +
+      '<div class="tbl poker">' +
         '<div class="seats">' +
           '<div class="seat" data-seat="1">' +
             '<div class="seat-top"><span class="ava ai">🤖</span>' +

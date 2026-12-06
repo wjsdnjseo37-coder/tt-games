@@ -321,7 +321,7 @@ svg{display:block}
 .tbl::after{
   content:attr(data-emblem);position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
   font-size:120px;font-weight:900;letter-spacing:-.08em;line-height:1;
-  color:rgba(255,255,255,.055);pointer-events:none;z-index:0;
+  color:rgba(255,255,255,.035);pointer-events:none;z-index:0;
   text-shadow:0 0 40px rgba(0,0,0,.18);
 }
 
