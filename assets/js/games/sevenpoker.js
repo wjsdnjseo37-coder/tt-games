@@ -41,7 +41,7 @@
       root: null
     };
     host.innerHTML =
-      '<div class="tbl poker">' +
+      '<div class="tbl poker" data-emblem="7">' +
         '<div class="seats">' +
           '<div class="seat" data-seat="1">' +
             '<div class="seat-top"><span class="ava ai">🤖</span>' +
@@ -59,15 +59,21 @@
         '<div class="potzone">' +
           '<div class="roundtag" id="pk-round">테이블 입장</div>' +
           '<div class="pot"><span>POT</span><b id="pk-pot">0</b><i>P</i></div>' +
-          '<div class="seat me-seat">' +
-            '<div class="seat-top"><span class="ava me">나</span>' +
-              '<div class="seat-id"><b>나</b><small>PLAYER</small></div>' +
-              '<span class="chips" data-chips="0">-</span></div>' +
+          '<div class="felt-mark">' +
+            '<span>7 CARD POKER</span>' +
+            '<b>♠ ♥ ♣ ♦</b>' +
+            '<i>TT GAMES</i>' +
           '</div>' +
         '</div>' +
         '<div class="mezone">' +
+          '<div class="seat me-seat">' +
+            '<div class="seat-top"><span class="ava me">나</span>' +
+              '<div class="seat-id"><b>나</b><small>PLAYER</small></div>' +
+              '<span class="handname" id="pk-hand">-</span>' +
+              '<span class="chips" data-chips="0">-</span></div>' +
+          '</div>' +
           '<div class="mycards" data-cards="0"></div>' +
-          '<div class="myline"><span class="handname" id="pk-hand">-</span><span class="mystack" data-stack="0"></span></div>' +
+          '<div class="myline"><span class="mystack" data-stack="0"></span></div>' +
         '</div>' +
         '<div class="actionbar" id="pk-actions"></div>' +
       '</div>';
@@ -147,6 +153,9 @@
     paintAll();
     T.sfx.shuffle();
     $('#pk-round').textContent = '카드 배분';
+    var wait = $('#pk-actions');
+    wait.className = 'actionbar';
+    wait.innerHTML = '<div class="wait-note">카드를 배분합니다…</div>';
     await T.sleep(420);
     if (G.dead) return;
 
@@ -348,7 +357,7 @@
       $('#pk-hand').textContent = me.folded ? '폴드' : (me.cards.length >= 5 ? ev.name : bestName(me.cards));
     }
     var st = $('[data-stack="0"]');
-    if (st && me) st.textContent = T.fmt(me.stack) + ' P';
+    if (st && me) st.textContent = '스택 ' + T.fmt(me.stack) + ' P';
   }
 
   function bestName(cards) {
@@ -397,6 +406,9 @@
   async function showdown() {
     var alive = G.players.filter(function (p) { return !p.folded; });
     var me = G.players[0];
+    var bar = $('#pk-actions');
+    bar.innerHTML = '<div class="wait-note">쇼다운…</div>';
+    bar.className = 'actionbar';
     G.players.forEach(function (p) { p.revealed = true; });
     $('#pk-round').textContent = '쇼다운';
     paintCards(true);
@@ -451,6 +463,9 @@
     if (iWon) T.credit(payout);
     G.busy = false;
     G.ctx.setBusy(false);
+    var bar0 = $('#pk-actions');
+    bar0.innerHTML = '';
+    bar0.className = 'actionbar';
 
     var seat = winner.i === 0 ? $('.me-seat') : $('[data-seat="' + winner.i + '"]');
     if (seat) seat.classList.add('win');

@@ -405,7 +405,7 @@
       if (badgeEl) badgeEl.textContent = u.username ? '@' + u.username : '텔레그램';
     } else {
       if (nameEl) nameEl.textContent = '게스트';
-      if (badgeEl) badgeEl.textContent = '텔레그램';
+      if (badgeEl) badgeEl.textContent = '웹';
     }
     return tg;
   }
@@ -706,8 +706,9 @@
     box.innerHTML = order.map(function (id) {
       var g = games[id];
       if (!g) return '';
+      var art = typeof g.art === 'function' ? g.art() : (g.art || '');
       return '<button class="chan" type="button" data-id="' + id + '" style="--tint:' + (g.tint || '#2fbf8f') + '">' +
-        '<div class="chan-art">' + (g.art || '') +
+        '<div class="chan-art">' + art +
           (g.badge ? '<span class="chan-badge">' + g.badge + '</span>' : '') +
           '<span class="chan-play">▶</span>' +
         '</div>' +

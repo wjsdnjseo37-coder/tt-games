@@ -18,7 +18,14 @@
     tint: '#4fbf8f',
     minStake: 1000,
     rule: '나와 AI가 10장씩, 바닥에 8장 · 같은 월 패를 먹고 뒤집기로 한 장 더 · 7점 이상이면 고 또는 스톱',
-    art: '<div class="chan-fan"><span class="mini-hw h1"></span><span class="mini-hw h2"></span><span class="mini-hw h3"></span></div><div class="chan-art-big sm">맞고</div>',
+    art: function () {
+      var H = window.HWATU;
+      return '<div class="chan-fan">' +
+        '<span class="hw-mini">' + H.svg({ m: 1, type: 'gwang' }) + '</span>' +
+        '<span class="hw-mini">' + H.svg({ m: 2, type: 'tti', tti: 'hong' }) + '</span>' +
+        '<span class="hw-mini">' + H.svg({ m: 9, type: 'tti', tti: 'cheong' }) + '</span>' +
+        '</div>';
+    },
 
     mount: mount,
     unmount: unmount

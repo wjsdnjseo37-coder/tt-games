@@ -58,7 +58,8 @@ svg{display:block}
 }
 
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0}
-.screen-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 14px 16px;-webkit-overflow-scrolling:touch}
+.screen-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 14px 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+.screen-body::-webkit-scrollbar{display:none}
 
 /* ══════════════════════ 로비 상단 ══════════════════════ */
 .lobby-head{flex:none;padding:10px 14px 8px;background:linear-gradient(180deg,rgba(9,22,35,.98),rgba(6,13,21,.92));border-bottom:1px solid rgba(120,170,220,.12)}
@@ -101,8 +102,8 @@ svg{display:block}
 
 /* ══════════════════════ 배너 ══════════════════════ */
 .banner{
-  position:relative;height:132px;border-radius:18px;overflow:hidden;
-  padding:16px 16px;border:1px solid rgba(120,180,255,.2);
+  position:relative;height:118px;border-radius:18px;overflow:hidden;
+  padding:13px 14px;border:1px solid rgba(120,180,255,.2);
   background:linear-gradient(140deg,#123a63,#0b223a 60%,#08192b);
   box-shadow:0 16px 34px -20px #000;
 }
@@ -115,11 +116,11 @@ svg{display:block}
 .banner.tone-c{background:linear-gradient(140deg,#3a1f4d,#231230 60%,#150a1e)}
 .banner.tone-c::after{background:radial-gradient(90% 130% at 88% 0%,rgba(200,130,255,.34),transparent 58%)}
 .banner-tag{position:relative;z-index:2;display:inline-block;font-size:8.5px;font-weight:800;letter-spacing:.16em;color:#ffe9a8;padding:3px 7px;border-radius:5px;background:rgba(0,0,0,.28);border:1px solid rgba(255,220,140,.4)}
-.banner-title{position:relative;z-index:2;margin-top:9px;font-size:20px;font-weight:900;letter-spacing:-.03em;text-shadow:0 3px 12px rgba(0,0,0,.6)}
-.banner-desc{position:relative;z-index:2;margin-top:4px;font-size:11px;color:#cfe3f7;opacity:.86}
+.banner-title{position:relative;z-index:2;margin-top:7px;font-size:19px;font-weight:900;letter-spacing:-.03em;text-shadow:0 3px 12px rgba(0,0,0,.6)}
+.banner-desc{position:relative;z-index:2;margin-top:3px;font-size:10.5px;color:#cfe3f7;opacity:.86}
 .banner-art{
-  position:absolute;right:10px;top:24px;width:96px;text-align:center;
-  font-size:44px;line-height:1;opacity:.9;color:#ffe9a8;
+  position:absolute;right:8px;top:20px;width:96px;text-align:center;
+  font-size:40px;line-height:1;opacity:.9;color:#ffe9a8;
   filter:drop-shadow(0 8px 18px rgba(0,0,0,.6));
 }
 .banner-dots{position:absolute;left:16px;bottom:10px;display:flex;gap:5px;z-index:3}
@@ -143,7 +144,7 @@ svg{display:block}
 }
 .chan:active{transform:scale(.975);border-color:rgba(200,230,255,.34)}
 .chan-art{
-  position:relative;height:86px;overflow:hidden;
+  position:relative;height:70px;overflow:hidden;
   background:
     radial-gradient(100% 120% at 50% 120%,rgba(0,0,0,.55),transparent 60%),
     radial-gradient(90% 100% at 30% 0%,rgba(255,255,255,.14),transparent 70%),
@@ -173,6 +174,14 @@ svg{display:block}
 .chan-art-big.gold{color:#ffe9a8}
 .chan-hw{display:flex;gap:4px;transform:rotate(-8deg)}
 .chan-fan{display:flex;transform:rotate(-6deg)}
+.hw-mini{display:block;width:38px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;box-shadow:0 5px 12px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.3);background:#f8f2e1}
+.hw-mini svg{width:100%;height:100%;display:block}
+.chan-hw .hw-mini:nth-child(2){transform:rotate(12deg) translateY(-3px)}
+.chan-fan .hw-mini{margin-left:-9px}
+.chan-fan .hw-mini:first-child{margin-left:0}
+.chan-fan .hw-mini:nth-child(1){transform:rotate(-8deg)}
+.chan-fan .hw-mini:nth-child(2){transform:rotate(2deg) translateY(-3px)}
+.chan-fan .hw-mini:nth-child(3){transform:rotate(11deg) translateY(1px)}
 .chan-stack{position:relative;width:52px;height:50px}
 .chan-stack span{position:absolute;width:30px;height:42px;border-radius:4px;background:linear-gradient(150deg,#e9f2ff,#b9cbe4);border:1px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.45)}
 .chan-stack span:nth-child(1){left:0;top:6px;transform:rotate(-14deg)}
@@ -184,11 +193,11 @@ svg{display:block}
 .chan-fan .mini-hw:nth-child(3){transform:rotate(14deg)}
 .chan-badge{position:absolute;left:7px;top:7px;z-index:3;font-size:8px;font-weight:800;letter-spacing:.02em;padding:3px 6px;border-radius:5px;color:#2a1c00;background:linear-gradient(160deg,#ffe08a,#f0b429)}
 .chan-play{position:absolute;right:7px;bottom:7px;z-index:3;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:8px;color:#fff;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.32)}
-.chan-info{padding:8px 9px 9px}
-.chan-name{display:flex;align-items:baseline;gap:5px}
-.chan-name b{font-size:13.5px;letter-spacing:-.01em}
-.chan-name small{font-size:7.5px;letter-spacing:.06em;color:var(--muted-2);font-weight:700}
-.chan-info p{margin:3px 0 6px;font-size:9.5px;line-height:1.35;color:var(--muted);min-height:26px}
+.chan-info{padding:7px 8px 8px}
+.chan-name{display:flex;align-items:baseline;gap:4px}
+.chan-name b{font-size:13px;letter-spacing:-.01em}
+.chan-name small{font-size:7px;letter-spacing:.05em;color:var(--muted-2);font-weight:700}
+.chan-info p{margin:2px 0 5px;font-size:9px;line-height:1.3;color:var(--muted);min-height:23px}
 .chan-foot{display:flex;align-items:center;justify-content:space-between;font-size:8.5px;font-weight:700}
 .chan-stake{color:var(--gold);font-variant-numeric:tabular-nums}
 .chan-status{display:flex;align-items:center;gap:3px;color:#7fe0b4}
@@ -291,6 +300,12 @@ svg{display:block}
     repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0 2px,transparent 2px 6px);
 }
 .tbl > *{position:relative;z-index:1}
+.tbl::after{
+  content:attr(data-emblem);position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+  font-size:120px;font-weight:900;letter-spacing:-.08em;line-height:1;
+  color:rgba(255,255,255,.055);pointer-events:none;z-index:0;
+  text-shadow:0 0 40px rgba(0,0,0,.18);
+}
 
 .roundtag{font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#a8e6cb;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.5);min-height:13px}
 .pot{display:flex;align-items:baseline;justify-content:center;gap:4px;padding:3px 10px;border-radius:20px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
@@ -312,7 +327,9 @@ svg{display:block}
 .seat-id b{font-size:10.5px;color:#fff}
 .seat-id small{font-size:7.5px;letter-spacing:.08em;color:#9ecbb5;font-weight:700}
 .chips{font-size:9.5px;font-weight:800;color:#ffe4a3;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
-.mini-cards{display:flex;gap:2px;margin-top:4px;min-height:38px;align-items:flex-end}
+.mini-cards{display:flex;gap:0;margin-top:4px;min-height:34px;align-items:flex-end}
+.mini-cards .pc{margin-left:-7px}
+.mini-cards .pc:first-child{margin-left:0}
 
 /* ══════════════════════ 트럼프 카드 ══════════════════════ */
 .pc{
@@ -407,18 +424,22 @@ svg{display:block}
 .sp-chips button:active{transform:scale(.95)}
 
 /* ══════════════════════ 세븐포커 ══════════════════════ */
-.tbl.poker{gap:2px}
-.seats{display:flex;gap:6px}
-.seats .seat{flex:1}
-.me-seat{margin-top:4px}
-.potzone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;position:relative}
+.tbl.poker{gap:4px}
+.seats{display:flex;gap:6px;flex:none}
+.seats .seat{flex:1;min-width:0;overflow:hidden}
+.potzone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-height:0;position:relative;padding-top:6px}
+.felt-mark{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:.42}
+.felt-mark span{display:block;font-size:8px;letter-spacing:.34em;color:#cfeddd;font-weight:800}
+.felt-mark b{display:block;font-size:26px;line-height:1.3;color:rgba(255,255,255,.5);letter-spacing:.12em}
+.felt-mark i{display:block;font-style:normal;font-size:7px;letter-spacing:.4em;color:#a9d6c1}
 .mezone{flex:none;display:flex;flex-direction:column;gap:4px}
-.mycards{display:flex;justify-content:center;gap:2px;min-height:64px;align-items:flex-end}
-.mycards .pc{margin-left:-6px}
+.me-seat{padding:4px 7px;background:rgba(0,0,0,.26)}
+.mycards{display:flex;justify-content:center;min-height:72px;align-items:flex-end;padding-top:2px}
+.mycards .pc{--pcw:50px;margin-left:-13px}
 .mycards .pc:first-child{margin-left:0}
-.myline{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
-.handname{font-size:11px;font-weight:800;color:#ffe4a3}
-.mystack{font-size:9.5px;color:#bfe3d2;font-variant-numeric:tabular-nums}
+.myline{display:flex;align-items:center;justify-content:flex-end;padding:0 3px;min-height:12px}
+.handname{font-size:10.5px;font-weight:800;color:#ffe4a3;margin-left:auto;margin-right:8px}
+.mystack{font-size:9px;color:#bfe3d2;font-variant-numeric:tabular-nums}
 
 /* ══════════════════════ 블랙잭 ══════════════════════ */
 .tbl.bj{gap:0}

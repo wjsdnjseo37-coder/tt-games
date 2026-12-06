@@ -18,7 +18,13 @@
     tint: '#e0705a',
     minStake: 1000,
     rule: '1~10월 화투 20장에서 두 장을 받아 족보를 겨룹니다 · 38광땡 > 땡 > 알리 > 독사 > … > 끗 > 망통',
-    art: '<div class="chan-hw"><span class="mini-hw h1"></span><span class="mini-hw h2"></span></div><div class="chan-art-big sm">섯다</div>',
+    art: function () {
+      var H = window.HWATU;
+      return '<div class="chan-hw">' +
+        '<span class="hw-mini">' + H.svg({ m: 3, type: 'gwang' }) + '</span>' +
+        '<span class="hw-mini">' + H.svg({ m: 8, type: 'gwang' }) + '</span>' +
+        '</div>';
+    },
 
     mount: mount,
     unmount: unmount
