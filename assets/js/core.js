@@ -756,9 +756,12 @@
     var stake = stakeOf(chState.chosen);
     if (state.points < stake) {
       refill(true);
-      toast('무료 포인트 충전 · ' + fmt(stake) + 'P 입장 가능', 'gold');
+      toast('무료 포인트 충전 +' + fmt(REFILL) + ' P', 'gold');
       paintChannels();
-      return;
+      if (state.points < stake) {
+        toast('포인트가 부족합니다 · 더 낮은 채널을 선택하세요');
+        return;
+      }
     }
     sfx.click();
     var room = { id: r.id, name: r.name, stake: stake, icon: r.icon };
