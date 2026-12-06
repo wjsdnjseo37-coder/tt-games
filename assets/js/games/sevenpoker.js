@@ -327,14 +327,15 @@
 
   function aiDecision(p, toCall, unit, canRaise) {
     var s = strength(p);
-    var bluff = Math.random() < 0.12;
     if (toCall <= 0) {
       if (s > 0.62 && canRaise) return { type: 'raise' };
       return { type: 'check' };
     }
-    if (s < 0.24 && !bluff) return { type: 'fold' };
-    if (s > 0.84 && canRaise && Math.random() < 0.55) return { type: 'raise' };
-    if (s < 0.4 && toCall > p.stack * 0.4) return { type: 'fold' };
+    // 작은 베팅에는 비교적 잘 따라가는 편 (쇼다운까지 보는 재미)
+    var cheap = toCall <= unit * 1.2;
+    if (s < 0.16 && Math.random() < 0.5) return { type: 'fold' };
+    if (!cheap && s < 0.4 && toCall > p.stack * 0.45) return { type: 'fold' };
+    if (s > 0.86 && canRaise && Math.random() < 0.45) return { type: 'raise' };
     return { type: 'call' };
   }
 

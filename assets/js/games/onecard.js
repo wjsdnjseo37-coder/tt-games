@@ -286,7 +286,7 @@
       await T.sleep(160);
       if (G.dead) return;
     }
-    if (why) T.toast((who === 'me' ? '내가 ' : 'AI가 ') + why.replace('공격! ', '공격! '));
+    if (why) T.toast((who === 'me' ? '' : 'AI: ') + why.replace('받습니다', '받았습니다'));
   }
 
   function reshuffle() {

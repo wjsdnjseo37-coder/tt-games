@@ -593,7 +593,7 @@
     e.className = 'hw' + (opt.cls ? ' ' + opt.cls : '');
     if (!card || opt.down) {
       e.classList.add('back');
-      e.innerHTML = '<span class="hw-back-flower">🌸</span>';
+      e.innerHTML = '<span class="hw-back-mark">花</span>';
       return e;
     }
     if (window.HWATU) e.innerHTML = window.HWATU.svg(card);

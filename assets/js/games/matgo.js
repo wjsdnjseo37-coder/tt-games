@@ -44,7 +44,7 @@
         '<div class="mg-top">' +
           '<div class="mg-side">' +
             '<span class="ava ai">🤖</span>' +
-            '<div class="seat-id"><b>한강</b><small>AI</small></div>' +
+            '<div class="seat-id"><b>한강</b><small>AI · <b id="mg-aicount">10</b>장</small></div>' +
           '</div>' +
           '<div class="mg-aiscore" id="mg-aiscore"><span>AI</span><b>0</b><i>점</i></div>' +
         '</div>' +
@@ -389,6 +389,8 @@
     for (var i = 0; i < G.aiHand.length; i++) {
       ai.appendChild(T.hwatuCard(null, { down: true, cls: 'aihd' }));
     }
+    var ac = $('#mg-aicount');
+    if (ac) ac.textContent = G.aiHand.length;
     mine.classList.toggle('active', G.canPick);
   }
 
